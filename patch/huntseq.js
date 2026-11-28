@@ -14,6 +14,7 @@
   const QUALITY = "masterpiece, best quality, amazing quality, very aesthetic, absurdres, anime coloring";
   const NEG_BASE = "realistic, photorealistic, 3d, real life, photo, semi-realistic, bad quality, worst quality, worst detail, lowres, sketch, censor, censored, mosaic censoring, bar censor, bad anatomy, bad hands, extra fingers, missing fingers, text, watermark, signature, logo, blurry, jpeg artifacts, child, loli, shota";
   const NEG_PRE = "sex, penis, nude, nipples, pussy, cum, orgasm";   // 만남·키스 단계: 아직 아님
+  const NEG_ORAL = "(vaginal sex:1.4), (penis in pussy:1.4), (vaginal penetration:1.35), (sex:1.2), missionary, cowgirl position, doggystyle, spread pussy";   // 입으로 하는 장면에 질 삽입 그림이 섞이지 않게
   const DUO = "1girl, 1boy, hetero, (faceless male:1.3), (male face out of frame:1.15)";
   const DUO_FX = "(uncensored:1.35), clothes wrinkles";   // 초고속(낮은 CFG)은 네거티브가 약해 모자이크가 끼어듦 → 긍정 쪽을 세게
   // 옷 상태 (Hunt)
@@ -375,7 +376,9 @@
     police: "경찰 코스튬", stewardess: "승무원 유니폼", secretary: "비서 정장", yukata: "유카타", wedding: "웨딩드레스", succubus: "서큐버스 코스튬", catLingerie: "고양이 란제리", silkRobe: "실크 가운", ribbon: "리본 포장", sportswear: "운동복", swimsuit: "하이레그 수영복", bfShirt: "남자 셔츠 한 장", harness: "가죽 하네스", reverseBunny: "역바니", openSweater: "등 트인 니트", idol: "아이돌 무대 의상", witch: "마녀 코스튬", laceBodysuit: "레이스 바디슈트",
     bartender: "바텐더", waitress: "웨이트리스", racequeen: "레이싱 모델", santa: "산타 코스튬", angel: "천사 코스튬", kimono: "기모노", hanbok: "개량 한복", tennis: "테니스복", golf: "골프웨어", gymLeotard: "체조 레오타드", ballet: "발레복", doctor: "의사 가운", nakedApron: "알몸 앞치마", sweaterDress: "니트 원피스", leatherMini: "가죽 재킷 · 미니", gothic: "고딕 드레스", vampire: "뱀파이어", elf: "엘프 코스튬", kunoichi: "쿠노이치", pirate: "해적 코스튬", military: "군복 코스튬", redGarter: "레드 가터 세트", openLingerie: "오픈 란제리", cupless: "컵리스 브라", meshDress: "시스루 메시 원피스", bodyChain: "바디 체인", slingshot: "슬링샷 수영복", sheerRobe: "시스루 기모노 가운", corset: "코르셋", pvc: "에나멜 미니 원피스", pajama: "실크 파자마", towel: "수건 한 장", officeTight: "타이트 오피스룩", dressShirtTie: "셔츠 · 넥타이만",
     sheerTeddy: "시스루 테디", redBodystocking: "레드 오픈 바디스타킹", pasties: "니플 패치 · 끈 팬티", neonBikini: "형광 탄가 비키니", sheerShirtDress: "시스루 셔츠 원피스", wetTshirt: "젖은 흰 티셔츠", sheerBodysuit: "블랙 시스루 바디슈트", latexLingerie: "라텍스 란제리", ropeHarness: "로프 하네스 란제리", sheerNurse: "시스루 간호사 란제리", lingerieMaid: "란제리 메이드", microMini: "초미니 · 크롭 튜브톱", fishnetDress: "망사 미니 원피스", redBabydoll: "레드 시스루 베이비돌", garterOnly: "가터벨트 · 스타킹", cutoutDress: "컷아웃 보디콘 원피스", backlessDress: "등 파인 이브닝드레스", thongKnit: "크롭 니트 · 끈 티팬티", monokini: "컷아웃 모노키니", tubeDress: "튜브 미니 드레스", pantyhoseOnly: "스타킹 한 장", navySatin: "네이비 새틴 란제리", purpleLace: "퍼플 레이스 란제리", pinkFrill: "핑크 프릴 란제리", leopard: "호피 란제리", strappyCage: "스트랩 케이지 란제리", openTeddy: "오픈 테디", sheerOffice: "시스루 블라우스 오피스룩", bunnyLingerie: "바니 란제리", cowBikini: "젖소 무늬 비키니", sheerChemise: "시스루 슈미즈", thongLeotard: "하이레그 티백 레오타드", sheerSlip: "시스루 슬립", bondageQueen: "가죽 뷔스티에 세트", wetBikini: "젖은 흰 비키니", sequinLingerie: "반짝이 란제리",
-    cheerleader: "치어리더", teacher: "교사 정장", chef: "셰프복", barista: "바리스타", grayskirtSuit: "그레이 스커트 정장", bellyDancer: "벨리댄서", cowgirlOutfit: "카우걸", hiking: "등산복", bikerSuit: "라이더 슈트", dealer: "카지노 딜러", miko: "무녀", knight: "여기사", catsuit: "블랙 캣슈트", hostess: "클럽 드레스", pantsuit: "여사장 바지 정장", yoga: "요가복", tracksuit: "트레이닝복", overallShorts: "멜빵 반바지", tankShorts: "탱크톱 · 핫팬츠", turtleSkirt: "터틀넥 · 롱스커트", linenDress: "린넨 셔츠 원피스", skiwear: "스키복", hanfu: "한푸", aodai: "아오자이", firefighter: "소방관 코스튬", mechanic: "정비공 작업복", volleyball: "배구 유니폼", flightSuit: "파일럿 점프슈트", detective: "탐정 코트", archer: "사냥꾼 코스튬", nunCostume: "수녀 코스튬", rockstar: "록 밴드 의상" };
+    cheerleader: "치어리더", teacher: "교사 정장", chef: "셰프복", barista: "바리스타", grayskirtSuit: "그레이 스커트 정장", bellyDancer: "벨리댄서", cowgirlOutfit: "카우걸", hiking: "등산복", bikerSuit: "라이더 슈트", dealer: "카지노 딜러", miko: "무녀", knight: "여기사", catsuit: "블랙 캣슈트", hostess: "클럽 드레스", pantsuit: "여사장 바지 정장", yoga: "요가복", tracksuit: "트레이닝복", overallShorts: "멜빵 반바지", tankShorts: "탱크톱 · 핫팬츠", turtleSkirt: "터틀넥 · 롱스커트", linenDress: "린넨 셔츠 원피스", skiwear: "스키복", hanfu: "한푸", aodai: "아오자이", firefighter: "소방관 코스튬", mechanic: "정비공 작업복", volleyball: "배구 유니폼", flightSuit: "파일럿 점프슈트", detective: "탐정 코트", archer: "사냥꾼 코스튬", nunCostume: "수녀 코스튬", rockstar: "록 밴드 의상",
+    devilLingerie: "악마 란제리", foxLingerie: "여우 꼬리 란제리", puppy: "강아지 코스튬 (목줄)", crotchless: "오픈 크로치 바디슈트", latexNurse: "라텍스 간호사", referee: "심판 코스튬", chinaLingerie: "시스루 치파오 란제리", bridalLingerie: "웨딩 란제리", shellBikini: "조개 비키니", genie: "지니 코스튬",
+    latexCat: "라텍스 고양이 수트", tapeOnly: "블랙 테이프 코스튬", chainBikini: "체인 비키니", prisoner: "죄수 코스튬", latexBunny: "라텍스 바니", bodyPaint: "바디페인팅", bikiniArmor: "비키니 아머", poleDancer: "폴댄서 의상", latexMaid: "라텍스 메이드", sheerPolice: "시스루 경찰 란제리" };
   // 란제리 — 브라 · 팬티 · 가터벨트 · 밴드 스타킹 한 벌. 만남(데이트 · 장소 도착 · 영상통화)은 데이트 옷 차림, 키스부터 란제리
   const LINGERIE = {
     lingerieBlack: "(black lace lingerie:1.2), black lace bra, black lace panties, (black garter belt:1.2), garter straps, black thighhighs, lace-trimmed legwear",
@@ -511,6 +514,27 @@
     archer: "(huntress costume:1.15), leather corset, short skirt, thigh boots, quiver",
     nunCostume: "(nun costume:1.15), black habit, short black dress, white collar, black thighhighs",
     rockstar: "(rock band outfit:1.15), ripped crop top, leather mini skirt, fishnet pantyhose, studded choker",
+    // 성인 코스튬 (v1.85)
+    devilLingerie: "(devil lingerie:1.2), red lace bra, red lace panties, small devil horns headband, devil tail, red garter belt, black thighhighs",
+    foxLingerie: "(fox girl lingerie:1.2), fox ears headband, fluffy fox tail, orange lace bra, lace panties, white thighhighs",
+    puppy: "(dog girl lingerie:1.2), dog ears headband, leather collar with leash, black lace bra, lace panties, paw gloves",
+    crotchless: "(crotchless bodysuit:1.25), black lace bodysuit, open crotch, see-through, garter straps, black thighhighs",
+    latexNurse: "(latex nurse costume:1.2), tight white latex mini dress, nurse cap, white latex thighhighs, high heels",
+    referee: "(sexy referee costume:1.15), black and white striped crop top, tiny black mini skirt, whistle necklace, knee socks",
+    chinaLingerie: "(see-through qipao lingerie:1.2), sheer red mini qipao, high side slit, lace panties, red thighhighs",
+    bridalLingerie: "(bridal lingerie:1.2), white lace bra, white lace panties, wedding veil, white garter belt, white thighhighs",
+    shellBikini: "(seashell bikini:1.25), shell bra, tiny string bikini bottom, pearl necklace, wet skin",
+    genie: "(genie costume:1.15), jeweled crop top, sheer harem pants, gold jewelry, see-through veil, bare midriff",
+    latexCat: "(latex cat suit:1.2), shiny black latex bodysuit, cat ears, zipper down to navel, cleavage, thigh boots",
+    tapeOnly: "(black tape costume:1.25), electrical tape bikini, x-shaped tape on nipples, tape bottom, nearly nude",
+    chainBikini: "(chain bikini:1.25), gold chain bikini, tiny metal triangle top, chain thong, jewelry",
+    prisoner: "(sexy prisoner costume:1.15), orange crop top, tiny orange shorts, handcuffs, ankle socks",
+    latexBunny: "(latex bunny suit:1.25), shiny black latex leotard, rabbit ears, bowtie, wrist cuffs, fishnet pantyhose, high heels",
+    bodyPaint: "(body painting:1.25), painted lingerie pattern on nude skin, body paint, nearly nude",
+    bikiniArmor: "(bikini armor:1.25), metal breastplate bikini, armored loincloth, gauntlets, thigh boots",
+    poleDancer: "(pole dancer outfit:1.2), glitter micro bikini, clear platform heels, garter belt, body glitter",
+    latexMaid: "(latex maid:1.2), shiny black latex mini dress, white frilled apron, maid headdress, latex thighhighs",
+    sheerPolice: "(see-through police lingerie:1.2), sheer black mini dress, police hat, badge, handcuffs, garter belt, black thighhighs",
   };
   const DWEAR = {
     char: { n: "캐릭터 데이트 옷" },
@@ -628,8 +652,8 @@
     { id: "toy", part: "pre", fore: "toy", duo: 1, cloth: "main", n: () => "진동기로", tags: () => "(vibrator:1.3), (sex toy:1.2), clitoral stimulation, (woman lying on back:1.3), supine, knees bent, legs apart, (his hand holding a vibrator against her clitoris:1.25), (vibrator on clitoris:1.2), (pov hands:1.15), pussy focus, trembling, from above, pov" },
     { id: "cunni", part: "pre", fore: "cunni", duo: 1, cloth: "main", n: () => "그가 입으로", tags: () => "(cunnilingus:1.25), (man licking pussy:1.2), his head between her thighs, (woman lying on back:1.3), spread legs, her hand on his head, thighs around his head, pussy focus, arched back, from above, pov" },
     { id: "analtoy", part: "pre", fore: "analtoy", duo: 1, cloth: "main", n: () => "애널 비즈", tags: () => "(anal beads:1.3), (anal beads in anus:1.25), sex toy, (woman on all fours:1.35), on hands and knees, looking back over shoulder, behind woman, man inserting anal beads into her anus, ass focus, from behind, close-up" },
-    { id: "oral", part: "pre", duo: 1, cloth: "main", n: () => "입으로", tags: () => "fellatio, oral, kneeling, (penis in mouth:1.1), looking up at viewer, hand on his thigh, mouth focus, her cheeks flushed, from above, pov" },
-    { id: "irrumatio", part: "pre", fore: "irrumatio", duo: 1, cloth: "main", n: () => "목 안까지 (이라마치오)", tags: (o) => `(irrumatio:1.3), (deepthroat:1.2), (penis in mouth:1.2), ${o.place.lie ? "(woman lying on back:1.2), (head hanging off bed edge:1.25), upside-down face, (man standing over her head:1.2), (gripping sheets:1.2), spread legs, (trembling legs:1.25), (toes curling:1.15), from above" : "kneeling, (his hands holding her head:1.2), man standing, (trembling legs:1.2), from side"}, throat bulge, saliva, drooling, (teary eyes:1.2), (full-face blush:1.2), sweat` },
+    { id: "oral", part: "pre", duo: 1, cloth: "main", neg: NEG_ORAL, n: () => "입으로", tags: () => "fellatio, oral, kneeling, (penis in mouth:1.1), looking up at viewer, hand on his thigh, mouth focus, her cheeks flushed, from above, pov" },
+    { id: "irrumatio", part: "pre", fore: "irrumatio", duo: 1, cloth: "main", neg: NEG_ORAL, n: () => "목 안까지 (이라마치오)", tags: (o) => `(irrumatio:1.3), (deepthroat:1.3), (penis in mouth:1.35), (oral:1.2), (man's crotch at her face:1.2), ${o.place.lie ? "(woman lying on back:1.2), (head hanging off bed edge:1.25), upside-down face, (man standing over her head:1.2), (gripping sheets:1.2), knees bent, (trembling legs:1.25), (toes curling:1.15), from above" : "kneeling, (his hands holding her head:1.2), man standing, (trembling legs:1.2), from side"}, throat bulge, saliva, drooling, (teary eyes:1.2), (full-face blush:1.2), sweat` },
     { id: "handjob", part: "pre", fore: "handjob", hands: 1, duo: 1, cloth: "main", n: () => "손으로 해 주기", tags: () => "(handjob:1.25), (her hand on penis:1.2), stroking penis, sitting beside him, looking at viewer, smile, penis, pov, from above" },
     { id: "paizuri", part: "pre", fore: "paizuri", hands: 1, duo: 1, cloth: "main", n: () => "가슴으로", tags: () => "(paizuri:1.2), man receiving paizuri from woman, breast sex, breast press, her hands pressing her breasts together, kneeling, looking up at viewer, breast focus, from above, pov, upper body" },
     { id: "footjob", part: "pre", fore: "footjob", duo: 1, cloth: "main", n: () => "발로", tags: () => "barefoot, (footjob:1.2), (woman sitting leaning back:1.25), leaning back on her hands, (both legs extended forward toward viewer:1.3), (feet raised:1.2), knees slightly bent, foreshortening, (two-footed footjob:1.15), penis between her feet, soles, toes, pov, from above, feet focus" },
@@ -857,7 +881,10 @@
       if (EM_IMG && !s.solo && !/^(climax|video|datetoy|dt_)/.test(s.id)) pos.push(/^(pose|deny)/.test(s.id) ? EM_IMG[1] : EM_IMG[0]); }
     { const lie = o.place && o.place.lie && !(o.pose && o.pose.stand);   // 몸의 반응 (눈 · 다리 · 발가락 · 홍조) — 단계가 오를수록 세게
       const BX = /^climax|^(hand|toy|cunni|nipple|analtoy)_fin$/.test(s.id) ? `(trembling legs:1.3), (toes curling:1.25), (rolling eyes:1.15), (full-face blush:1.3), arched back, sweat, tears, drooling${lie ? ", (gripping sheets:1.15)" : ""}` : /^deny/.test(s.id) ? "(trembling legs:1.2), (teary eyes:1.15), clenched teeth, (full-face blush:1.2), sweat" : /^pose/.test(s.id) ? "(trembling legs:1.1), (toes curling:1.1), (full-face blush:1.15), sweat, half-closed eyes" : /^(hand|toy|cunni|nipple|chest)$/.test(s.id) ? "(trembling:1.1), (toes curling:1.05), full-face blush" : "";
-      if (BX && !s.solo && !s.date && s.meet == null) pos.push(BX); }
+      if (BX && !s.solo && !s.date && s.meet == null) pos.push(BX);
+      // 미약(합의): 풀린 눈 · 하트 눈 · 진한 홍조 · 땀 · 떨림 — 몸이 튕기는 반응은 관계 단계에서 더 세게
+      if (apSel === "on" && !s.solo && !s.date && s.meet == null && /^(kiss|undress|neck|caress|chest|nipple|hand|toy|cunni|analtoy|oral|irrumatio|handjob|paizuri|footjob|thighjob|sixtynine|grind|ready|pose|deny|climax|finish|after)/.test(s.id))
+        pos.push(/^(pose|deny|climax|finish)|_fin$/.test(s.id) ? "(aphrodisiac:1.1), (heart-shaped pupils:1.25), (glazed eyes:1.2), (full-face blush:1.35), (sweaty:1.25), steaming body, (arched back:1.3), (body twitching:1.25), (trembling legs:1.4), (toes curling:1.3), drooling, heavy breathing" : "(aphrodisiac:1.1), (heart-shaped pupils:1.15), (glazed eyes:1.2), (full-face blush:1.3), (sweaty:1.15), heavy breathing, (trembling:1.2), (body twitching:1.1), needy expression"); }
     { const LW_IMG = {
         crude: { sex: "(lewd face:1.1), heavy breathing, saliva, sweat, open mouth", fore: "(lewd face:1.05), saliva, heavy breathing", after: "dazed, heavy breathing, sweat" },
         extreme: { sex: "(ahegao:1.15), (tongue out:1.1), drooling, saliva trail, (heart-shaped pupils:1.1), rolling eyes, sweaty, (fucked silly:1.1)", fore: "(lewd face:1.15), drooling, tongue out, (heart-shaped pupils:1.05)", after: "(fucked silly:1.05), dazed, drooling, sweaty, messy hair" } }[lewdSel];
@@ -937,7 +964,7 @@
   let multi = ls.get("multi", false), undress = ls.get("undress", true);
   let video = ls.get("video", false);
   let on = ls.get("on", {});
-  let sameSeed = ls.get("sameSeed", true), lineOn = ls.get("lineOn", true), speechSel = ls.get("speech", "auto"), mspeechSel = ls.get("mspeech", "casual"), dwearSel = ls.get("dwear", "char"), crSel = ls.get("callreact", "calm"), leadSel = ls.get("leadin", "mutual"), obsSel = ls.get("obsess", "none"), lewdSel = ls.get("lewd", "crude"), attSel = ls.get("attitude", "none"), emSel = ls.get("emotion", "none"), sdSel = ls.get("seduce", "none"), arSel = ls.get("arousal", "normal"), cycleSel = ls.get("cycle", "none"), sizeSel = ls.get("psize", "normal"), narrOn = ls.get("narrOn", true);
+  let sameSeed = ls.get("sameSeed", true), lineOn = ls.get("lineOn", true), speechSel = ls.get("speech", "auto"), mspeechSel = ls.get("mspeech", "casual"), dwearSel = ls.get("dwear", "char"), crSel = ls.get("callreact", "calm"), leadSel = ls.get("leadin", "mutual"), obsSel = ls.get("obsess", "none"), lewdSel = ls.get("lewd", "crude"), attSel = ls.get("attitude", "none"), emSel = ls.get("emotion", "none"), apSel = ls.get("aphro", "none"), sdSel = ls.get("seduce", "none"), arSel = ls.get("arousal", "normal"), cycleSel = ls.get("cycle", "none"), sizeSel = ls.get("psize", "normal"), narrOn = ls.get("narrOn", true);
   // 대사 형식: Hunt 방식([장소] · 서술 · "말") / Wayward 방식([단계]서술 "소리" … "말" 『속마음』 — huntway.js)
   const FMTS = { hunt: "Hunt 방식", wayward: "Wayward 방식" };
   let fmtSel = FMTS[ls.get("fmt", "hunt")] ? ls.get("fmt", "hunt") : "hunt";
@@ -946,6 +973,7 @@
   const MSPEECH = { casual: "남자: 반말", polite: "남자: 존댓말" };
   const ATTITUDE = { none: "그녀의 태도: 기본", hesitant: "망설이다 스스로 넘어감", rough: "거칠게 다뤄지길 원함" };
   const SEDUCE = { none: "꼬드김: 기본", size: "{W}보다 큰 크기 어필", unsat: "불만족스러운 잠자리 파고들기", neglect: "소홀한 대접 위로하기", praise: "칭찬 · 맞장구로 녹이기" };
+  const APHRO = { none: "미약: 안 씀", on: "서로 동의하고 함께 먹기" };
   const EMOTION = { none: "감정: 기본", shy: "쑥스러움", nervous: "긴장 · 떨림", excited: "들뜸 · 신남", playful: "장난스러움", aloof: "새침 · 도도", clingy: "애교 · 어리광", bold: "당당함 · 리드" };
   const LEWD = { soft: "음란도: 순하게", normal: "보통", crude: "천박하게", extreme: "아주 천박하게" };
   const AROUSAL = { low: "흥분도: 낮게 시작", normal: "보통", high: "이미 달아오름" };
@@ -1268,13 +1296,19 @@
       if (/^(climax|finish)/.test(sid) && o && o.fin === FINISH.inside) t += `\n${otherP ? pk(C.narr) : pk(C.narr).replace(/그가/g, "당신이").replace(/그의/g, "당신의")}.\n"${sv(otherP ? C.cumOther : C.cum)}"`;   // 상대가 당신이면 서술 속 그 → 당신
     }
     // 상대 남자 호칭은 맨 마지막에 (뒤에 붙는 그녀의 날 · 지켜보는 남편 대사까지) (뒤에 붙는 지켜보는 남편 대사까지): 한 명이면 이이 · 여럿이면 이분들 · '자기' 옵션
+    let othersN = 0;
     if (o && o.nb) {
       const SRp = o.situ && (o.party > 2 || o.absent) && window.BC_SITU && BC_SITU[o.situ], sw = o.situ === "swap", third = (o && o.absent) || watchOn(o) || /^(cheat|cheatwatch|rebound)$/.test(o.rel) || (SRp && SRp.third);
-      const others = sw ? o.nb - 1 : third ? (watchOn(o) ? o.nb - 1 : o.nb) : o.nb - 1;
+      const others = othersN = sw ? o.nb - 1 : third ? (watchOn(o) ? o.nb - 1 : o.nb) : o.nb - 1;
       if (others >= 2) t = String(t).replace(/이이가/g, "이분들이").replace(/이이는/g, "이분들은").replace(/이이를/g, "이분들을").replace(/이이(?!들)/g, "이분들");
       else if (callJagi) t = String(t).split('"').map((seg, i) => (i % 2 ? seg.replace(/이분(?!들)|이이/g, "자기") : seg)).join('"');
     }
-    if (window.BC_POST) { try { t = BC_POST(t, sid, o, { near: nearOf(o), si: { polite: 0, formal: 1, casual: 2 }[speechOf(ch)] || 0, ms: mspeechSel, cr: crSel, ob: obsSel, lw: lewdSel, ar: arSel, at: attSel, em: emSel, sd: sdSel, wear: o && ch ? stageWear(sid, ch, o) : "", on: ({ work: "업무복", lounge: "실내복", officeDate: "출근 옷" }[o && o.outfit] || OUTFITS[o && o.outfit] || ""), pn: (o && o.place && o.place.n) || "" }) || t; } catch {} }
+    if (window.BC_POST) { try { t = BC_POST(t, sid, o, { near: nearOf(o), si: { polite: 0, formal: 1, casual: 2 }[speechOf(ch)] || 0, ms: mspeechSel, cr: crSel, ob: obsSel, lw: lewdSel, ar: arSel, at: attSel, em: emSel, ap: apSel === "on", sd: sdSel, wear: o && ch ? stageWear(sid, ch, o) : "", on: ({ work: "업무복", lounge: "실내복", officeDate: "출근 옷" }[o && o.outfit] || OUTFITS[o && o.outfit] || ""), pn: (o && o.place && o.place.n) || "" }) || t; } catch {} }
+    // 상대 남자가 둘 이상 함께 있는 장면: 그녀가 한 명처럼 부르는 '자기' → '두 사람 · 세 사람' (영상통화 · 데이트 · 작별처럼 한 명과 있는 장면은 그대로)
+    if (othersN >= 2 && t && !/^(video|meet|warm_|datetoy|dt_|ntrcall|ntrphoto|bye|change|self)/.test(sid)) {
+      const N = ["두 사람", "세 사람", "네 사람"][othersN - 2] || "네 사람";
+      t = String(t).split('"').map((seg, i) => (i % 2 ? seg.replace(/자기(야|요)[,…!]*\s*/g, "").replace(/자기(가|는|를|랑|한테|만|도|밖에)?(?![가-힣])/g, (m, j) => N + ({ 가: "이", 는: "은", 를: "을", 랑: "이랑" }[j] || j || "")) : seg)).join('"');
+    }
    // 덧붙는 말도 아래 중복 확인을 거치게 먼저
     if (seenQ && t) {   // 이미 나온 말은 빼고, 말이 빠져 '…말한다.'만 남은 줄도 뺌 (다 빠지면 그대로)
       const SV = window.BC_SAYV ? new RegExp(BC_SAYV.source + "\\.?\\s*$") : /(말한다|묻는다|속삭인다|중얼거린다|웃는다|건넨다|되묻는다)\.?\s*$/;   // 말하는 동사 목록은 huntpost의 하나를 씀
@@ -1448,6 +1482,7 @@
       <div style="margin-top:6px"><small class="muted">그녀의 태도 — 네토라레 · 아내의 바람 · 알고 허락해 지켜봄 · 불륜 · 홧김의 새 남자에서 (모두 그녀가 원해서)</small>${seg("hsAttitude", ATTITUDE, attSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">그가 꼬드기는 방식 — 네토라레 · 네토리 · 바람 · 불륜 · 홧김에서, 상대 남자가 파고들고 그녀가 단계마다 조금씩 넘어감</small>${seg("hsSeduce", Object.fromEntries(Object.entries(SEDUCE).map(([k, v]) => [k, v.replace("{W}", "남편 · 남자친구")])), sdSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">그녀의 감정 상태 — 모든 관계에서 · 장면마다 그 감정이 드러나는 말 · 서술 · 표정</small>${seg("hsEmotion", EMOTION, emSel, false)}</div>
+      <div style="margin-top:6px"><small class="muted">미약 플레이 — 두 사람이 미리 합의하고 함께 먹음 · 그녀가 먼저 원하고, 말 대신 신음 · 몸의 반응이 두 배 (모든 관계에서)</small>${seg("hsAphro", APHRO, apSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">그녀의 흥분도 — 초반부터 달아올라 있는지</small>${seg("hsArousal", AROUSAL, arSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">그녀의 날 — 시작 전 · 안에 사정할 때 대사가 달라짐</small>${seg("hsCycle", CYCLES, cycleSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">상대 자지 크기 — 그림과 삽입 · 절정 대사가 달라짐</small>${seg("hsSize", SIZES, sizeSel, false)}</div></div>
@@ -1647,6 +1682,7 @@
   bindSeg("hsLewd", (v) => { lewdSel = v; ls.set("lewd", v); pick("hsLewd", v); });
   bindSeg("hsAttitude", (v) => { attSel = v; ls.set("attitude", v); pick("hsAttitude", v); });
   bindSeg("hsEmotion", (v) => { emSel = v; ls.set("emotion", v); pick("hsEmotion", v); });
+  bindSeg("hsAphro", (v) => { apSel = v; ls.set("aphro", v); pick("hsAphro", v); });
   bindSeg("hsSeduce", (v) => { sdSel = v; ls.set("seduce", v); pick("hsSeduce", v); });
   bindSeg("hsArousal", (v) => { arSel = v; ls.set("arousal", v); pick("hsArousal", v); });
   bindSeg("hsCycle", (v) => { cycleSel = v; ls.set("cycle", v); pick("hsCycle", v); });

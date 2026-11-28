@@ -87,6 +87,21 @@ for (let i = 0; i < 30; i++) {   // 무작위가 섞여서 여러 번
   check('머리말이 빠져 말한 사람이 바뀜', /당신이 말한다\. "오늘 예쁘다"/.test(el));
   // 그림 보고 맞추기 경로도 검사기를 거침
   check('BC_SCENE_FIX 없음', typeof window.BC_SCENE_FIX === 'function' && !/안 돼/.test(BC_SCENE_FIX('[목 안까지]"안 돼, 빼 줘요"', 'irrumatio', null)));
+  // 미약(합의): 그녀의 원래 말은 신음으로 · 합의하고 함께 마시는 도입 · 몸이 튕기는 반응 · 그의 반응 · 이라마치오는 여전히 말 없음
+  const apT = '[x]그녀가 숨을 몰아쉰다. "오늘 회사에서 있었던 일 들어 볼래요?" 그녀가 웃는다.\n"이 노래 좋아해요"';
+  const apK = BC_POST(apT, 'kiss', LOVE, { si: 0, lw: 'crude', ap: true });
+  check('미약: 원래 말이 남음', !/회사에서|노래 좋아/.test(apK));
+  check('미약: 함께 마시는 도입 없음', /나눠 마신다|함께 마신다/.test(apK));
+  const apP = BC_POST(apT, 'pose1', LOVE, { si: 0, lw: 'crude', ap: true });
+  check('미약: 튕김 · 움찔 반응 없음', /튕겨|움찔|경련|들썩|꿈틀|오그라든다|휘었다/.test(apP));
+  check('미약: 그의 반응 없음', /(당신이|그가|그 남자가)[^"\n]*(말한다|웃는다|묻는다|중얼거린다|속삭인다|덧붙인다)\. "/.test(apP));
+  check('미약: 이라마치오에 말', !/[가-힣]{2,} [가-힣]{2,}요/.test(BC_POST(apT, 'irrumatio', LOVE, { si: 0, lw: 'crude', ap: true }).split('\n').filter((l) => /^"/.test(l)).join('\n')));
+  // 한 명인데 여러 명 표현 (남편 없는 경우만이 아니라 모든 1남 · 스와핑)
+  const one1 = BC_POST('[목덜미]남자들의 손이 동시에 그녀의 옷 속으로 파고든다. 그녀가 두 남자의 손을 한꺼번에 제 가슴으로 이끈다.', 'neck', { ...LOVE, nb: 1 }, { si: 0, lw: 'crude' });
+  check('1남인데 남자들 · 두 남자', !/남자들|두 남자/.test(one1) && /당신의 손/.test(one1));
+  check('스와핑인데 남자들', !/남자들|두 남자/.test(BC_POST('[목덜미]남자들의 손이 동시에 그녀의 옷 속으로 파고든다.', 'neck', { ...LOVE, nb: 2, situ: 'swap' }, { si: 0, lw: 'crude' })));
+  check('데이트 주변 남자들까지 바뀜', /남자들이/.test(BC_POST('[데이트]옆자리 남자들이 힐끔 본다.', 'dt_low', { ...LOVE, nb: 1 }, { si: 0, lw: 'crude' })));
+  check('애무에 여운 반응', !/마른 눈물 자국|식어 가는 땀|아직도 간헐적으로/.test(run('caress', '[애무]그녀가 웃는다.', LOVE)));
 }
 if (ntoriHits < 7) fails.push(`네토리 데이트에 상황 말이 드묾 (${ntoriHits}/10)`);
 if (dateHits < 7) fails.push(`네토라레 데이트에 상황 말이 드묾 (${dateHits}/10)`);
