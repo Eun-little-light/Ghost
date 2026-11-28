@@ -386,6 +386,7 @@
       if (k && M2[k] && Math.random() < 0.6) s += `\n${pick(third ? LEAD_HIM : LEAD_YOU)}. "${pick(ms === "casual" && MX2[k] && Math.random() < LP.MX ? MX2[k] : M2[k])}"`;   // 상대 남자의 말 (반말 · 음란도가 높으면 더 거친 말)
     }
     if (kk && opt) s += tplLine(kk, o, si, opt, lw, third);   // 고른 복장 · 장소 이름이 든 말
+    if (o && o.outIdx > 0 && sid === "ready") s = roundLine(s, o, si, third);   // 갈아입고 이어 가는 두 번째 · 세 번째: 앞의 관계를 잇는 말
     const ap = !!(opt && opt.ap) && !!k;
     if (ap) s = apLine(s, sid, k, o, si, third);   // 서로 동의하고 함께 먹은 미약: 그녀의 말은 거의 신음 · 먼저 들이댐 · 그의 반응
     if (lw === "soft") s = softFilter(s);
@@ -893,6 +894,18 @@
     const xs = parts.map((k) => pick(B[k])); if (ap) xs.push(...pick2(g === "oral" ? AP.joltO : AP.jolt));
     return " " + xs.map((x) => x.replace(/\{H\}를/g, third ? "그를" : "당신을").replace(/\{H\}의/g, third ? "그의" : "당신의").replace(/\{H\}/g, third ? "그" : "당신") + ".").join(" ");
   };
+  // ── 갈아입고 이어 가는 다음 판 (키스 · 애무 없이 바로) ──
+  const ROUND = {
+    narr: S("방금 전의 열기가 채 식기도 전에, 옷을 갈아입은 그녀가 다시 {H}를 끌어당긴다/한 번 끝났는데도 그녀의 눈은 아직 풀려 있다. 새 옷자락을 매만지던 손이 {H}에게로 향한다/아까 흘린 땀이 마르기도 전이다. 그녀가 갈아입은 옷차림 그대로 {H} 앞에 다시 몸을 맡긴다/숨을 고르던 그녀가 먼저 {H}의 손을 잡아 제 허리로 가져간다"),
+    her: S("아까 그렇게 했는데… 또 하고 싶어요/이 옷도 봐 줬으니까… 이번엔 입은 채로 해요/아직 안이 얼얼한데… 또 원해요/한 번으론 부족했나 봐요, 저/아까보다 더 천천히… 아니, 더 세게요/쉬었으니까 이번엔 제가 먼저 할게요"),
+    him: S("아까보다 더 예쁘다/쉬었으니까 이번엔 더 오래 간다/옷 바꾸니까 또 못 참겠네/아까 그 얼굴 한 번 더 보여 줘/이번엔 끝까지 안 멈춘다"),
+  };
+  function roundLine(s, o, si, third) {
+    const H = (x) => x.replace(/\{H\}를/g, third ? "그를" : "당신을").replace(/\{H\}에게로/g, third ? "그에게로" : "당신에게로").replace(/\{H\}의/g, third ? "그의" : "당신의").replace(/\{H\}/g, third ? "그" : "당신");
+    const m = s.match(/^\[[^\]]*\]/), head = H(pick(ROUND.narr)) + ". ";
+    s = m ? m[0] + head + s.slice(m[0].length) : head + s;
+    return s + `\n"${herLine(pick(ROUND.her), o, si, third)}"\n${pick(third ? LEAD_HIM : LEAD_YOU)}. "${pick(ROUND.him)}"`;
+  }
   // ── 미약 (두 사람이 미리 합의하고 함께 먹음 — 몰래 먹이는 건 없음) ──
   const pick2 = (a) => [...a].sort(() => Math.random() - 0.5).slice(0, 2);
   const AP = {

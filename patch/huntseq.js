@@ -1317,7 +1317,7 @@
       if (lines.join("").trim()) t = lines.join("\n");
       // 서술 문장: 이미 나온 문장은 빼되, 줄이 비지 않게
       const m0 = String(t).match(/^(\[[^\]]*\])?([\s\S]*)$/);
-      const nb = m0[2].split("\n").map((ln) => (ln.match(/"[^"]*"|[^"]+/g) || []).map((tk) => (tk[0] === '"' ? tk : tk.split(/(?<=[.!?…])\s+/).filter((c) => { const k = c.trim(); if (k.length < 12 || /(말한다|묻는다|중얼거린다|속삭인다|건넨다|웃는다|외친다|목소리)\.?$/.test(k)) return true; /* 말한 사람을 알려 주는 문장은 남김 (빠지면 대사 색이 틀림) */ if (seenQ.has("n:" + k)) return false; seenQ.add("n:" + k); return true; }).join(" "))).join(" ").replace(/\s{2,}/g, " ").trim()).filter(Boolean).join("\n");
+      const nb = m0[2].split("\n").map((ln) => (ln.match(/"[^"]*"|[^"]+/g) || []).map((tk) => (tk[0] === '"' ? tk : tk.split(/(?<=[.!?…])\s+/).filter((c) => { const k = c.trim(); if (k.length < 12 || SV.test(k) || /목소리\.?$/.test(k)) return true; /* 말한 사람을 알려 주는 문장은 남김 (빠지면 대사 색이 틀림) */ if (seenQ.has("n:" + k)) return false; seenQ.add("n:" + k); return true; }).join(" "))).join(" ").replace(/\s{2,}/g, " ").trim()).filter(Boolean).join("\n");
       if (nb.trim()) t = (m0[1] || "") + nb;
     }
     return t;
@@ -1556,7 +1556,7 @@
       const chx = hc === "char" && ec === "char" ? ch : { ...ch, body: recolor(recolor(ch.body, "hair", hc), "eye", ec) };
       const b = { ...o, ch: chx, outfit: of, place: PLACES[pl], cm, nudeMain: cm === "nude", acts: S.acts || [], traits: S.traits || [], bust: bs, face: fc, outIdx: (outs.length ? outs : ["work"]).indexOf(of), spot: CHANGE_SPOTS[Math.floor(Math.random() * CHANGE_SPOTS.length)], dressBy: Math.random() < 0.5, party: U.ng + U.nb, ng: U.ng, nb: U.nb, pmode: U.nb > 1 ? (U.ng > 1 ? "mix" : "male") : "fem", watch: !!U.watch, absent: !!U.absent, rel: U.rel || "none", situ: U.situ || "none", extras: U.extras };
       for (const s of STAGES.filter((s) => s.part === "pre" && use(s) && ok(s, b))) {
-        if ((outs.length ? outs : ["work"]).indexOf(of) > 0 && (s.video || s.date || s.meet != null)) continue;   // 갈아입기 전(영상통화 · 데이트 · 장소 도착)은 데이트 옷이라 복장마다 같음 → 첫 복장에서만
+        if (b.outIdx > 0 && !s.change) continue;   // 두 번째 복장부터는 이어지는 한 번의 관계: 옷 갈아입기만 (데이트 · 키스 · 애무 · 애무 절정 다시 안 함)
         if (s.date) for (const d of S.dates) for (const t of S.times) for (const w of (DATES[d].out ? S.weathers : ["clear"])) jobs.push({ s, o: { ...b, date: DATES[d], time: t, weather: w }, g });
         else if (s.toolable) for (const t of S.tools) jobs.push({ s, o: { ...b, tool: t }, g });
         else jobs.push({ s, o: b, g });
@@ -1576,24 +1576,25 @@
       // 체위마다 절정: 마지막 전 체위는 그 체위에서 그녀가 절정 → 다음 체위로 이어짐 (고른 절정 방식을 앞에서부터 하나씩, 모자라면 '바로 절정')
       //  마지막 체위는 남은 절정 방식을 차례로 → 마지막 절정 뒤 여운 2장 · 마무리
       const K = poses.length, M = cxs.length;
+      const lastOut = b.outIdx === (outs.length ? outs : ["work"]).length - 1;   // 여운 · 청소 · 이별 통보 · 끝난 뒤 통화 · 마무리는 시퀀스 맨 끝에만 (중간 복장은 사정 뒤 바로 갈아입기)
       const climaxAt = (pk, cx, last) => {
         const both = cx === "both" || cx === "denyBoth";
         const oo = PO(pk, { cx, fin: FINISH[fins[both ? fi++ % fins.length : fi % fins.length]] });
         if (cx === "no" || cx === "denyBoth") { push("deny1", { ...oo, dur: durNext(pk) }); push("deny2", { ...oo, dur: durNext(pk) }); }
         push(both ? "climax_both" : "climax", { ...oo, dur: durNext(pk) });
-        if (last) { push("after1", oo); push("after2", oo); if (both) push("finish_both", oo); else push("finish", { ...oo, fin: FINISH[fins[fi++ % fins.length]] }); }
+        if (last) { if (lastOut) { push("after1", oo); push("after2", oo); } if (both) push("finish_both", oo); else push("finish", { ...oo, fin: FINISH[fins[fi++ % fins.length]] }); }
       };
       push("ready", PO(poses[0]));
       for (let j = 0; j < K; j++) {
         const pk = poses[j];
         push("pose1", PO(pk, { dur: durNext(pk) }));
-        if (j === 0) for (const id of ["ntrcall", "ntrphoto"]) if (!STAGES.find((x) => x.id === id).skip(b)) push(id, PO(pk));   // 하는 중 남편 전화 · 사진: 넣은 뒤 첫 체위 사이
+        if (j === 0 && b.outIdx === 0) for (const id of ["ntrcall", "ntrphoto"]) if (!STAGES.find((x) => x.id === id).skip(b)) push(id, PO(pk));   // 하는 중 남편 전화 · 사진: 넣은 뒤 첫 체위 사이
         push("pose2", PO(pk, { dur: durNext(pk) }));
         if (j < K - 1) climaxAt(pk, cxs.find((c) => c === "no" || c === "denyBoth") || (j < M - 1 ? cxs[j] : "yes"), false);   // 애태우기를 골랐으면 체위마다 애태우기 2장 → 절정
         else { const rest = cxs.slice(Math.min(j, M - 1)); rest.forEach((cx, i) => climaxAt(pk, cx, i === rest.length - 1)); }
       }
       while (fi < fins.length) { const pk = poses[K - 1], oo = PO(pk, { cx: "yes", fin: FINISH[fins[fi++]], again: 1 }); push("pose2", { ...oo, dur: durNext(pk) }); push("finish", oo); }
-      for (const s of STAGES.filter((s) => s.part === "end" && use(s) && ok(s, b))) jobs.push({ s, o: { ...b, pose: POSES[S.poses[S.poses.length - 1]] }, g });
+      if (lastOut) for (const s of STAGES.filter((s) => s.part === "end" && use(s) && ok(s, b))) jobs.push({ s, o: { ...b, pose: POSES[S.poses[S.poses.length - 1]] }, g });
     }
     }
     return jobs;
