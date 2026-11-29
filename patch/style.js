@@ -9,7 +9,41 @@
     "": { n: "기존 그림체" },
     rata_bw: { n: "ratatatat74 · 흑백 원고", tag: "ratatatat74", extra: "(monochrome:1.2), greyscale, manga, sketch, thick lineart, screentone, hatching", ref: "rata_bw1.png", w: 0.7, lora: "Ratat_Ill.safetensors", lw: 0.8 },
     rata_color: { n: "ratatatat74 · 컬러", tag: "ratatatat74", extra: "flat color, cel shading, sketch lines, simple shading, muted colors", ref: "rata_color.png", w: 0.7, lora: "Ratat_Ill.safetensors", lw: 0.8 },
+    // Anima 계열(SDXL 아님): 모델 · 텍스트 인코더 · VAE가 따로라 고른 워크플로 대신 아래 ANIMA 워크플로로 생성
+    esah: { n: "Esah · Anima (부드러운 역광 · 파스텔)", anima: 1, tag: "@Esah", extra: "pastel colors, soft colors, soft lighting", lora: "Esah_v01.safetensors", lw: 1 },
   };
+  // 같은 시드 비교: anima turbo v1.1 · 12 steps · CFG 1.5 · euler_ancestral/simple · Esah 1.0이 참고 그림에 가장 가까움
+  const ANIMA = { name: "Claude_Anima_Esah", unet: "anima_turboV11.safetensors", te: "qwen_3_06b_base.safetensors", vae: "qwen_image_vae.safetensors" };
+  const animaGraph = (S) => ({
+    1: { _meta: { title: "Anima model" }, class_type: "UNETLoader", inputs: { unet_name: ANIMA.unet, weight_dtype: "default" } },
+    2: { _meta: { title: "Text encoder (Qwen3 0.6B)" }, class_type: "CLIPLoader", inputs: { clip_name: ANIMA.te, type: "stable_diffusion" } },
+    3: { _meta: { title: "VAE (Qwen image)" }, class_type: "VAELoader", inputs: { vae_name: ANIMA.vae } },
+    4: { _meta: { title: "Style LoRA" }, class_type: "LoraLoaderModelOnly", inputs: { model: ["1", 0], lora_name: S.lora, strength_model: S.lw } },
+    5: { _meta: { title: "Positive" }, class_type: "CLIPTextEncode", inputs: { clip: ["2", 0], text: "@Esah, 1girl, solo" } },
+    6: { _meta: { title: "Negative" }, class_type: "CLIPTextEncode", inputs: { clip: ["2", 0], text: "worst quality, low quality, lowres, bad anatomy, bad hands, text, watermark" } },
+    7: { _meta: { title: "Size" }, class_type: "EmptySD3LatentImage", inputs: { width: 896, height: 1152, batch_size: 1 } },
+    8: { _meta: { title: "Sampler (turbo)" }, class_type: "KSampler", inputs: { model: ["4", 0], positive: ["5", 0], negative: ["6", 0], latent_image: ["7", 0], seed: 0, steps: 12, cfg: 1.5, sampler_name: "euler_ancestral", scheduler: "simple", denoise: 1 } },
+    9: { _meta: { title: "VAEDecode" }, class_type: "VAEDecode", inputs: { samples: ["8", 0], vae: ["3", 0] } },
+    10: { _meta: { title: "SaveImage" }, class_type: "SaveImage", inputs: { images: ["9", 0], filename_prefix: "Claude/anima_esah" } },
+  });
+  // ComfyUI에 Anima 모델이 있는지 (1분마다 다시 확인)
+  let unetList = { at: 0, names: null };
+  async function hasUnet(name) {
+    if (!unetList.names || Date.now() - unetList.at > 60000) {
+      try { const j = await (await fetch("/comfy/object_info/UNETLoader")).json(); const l = j && j.UNETLoader && j.UNETLoader.input.required.unet_name; unetList = { at: Date.now(), names: Array.isArray(l) && Array.isArray(l[0]) ? l[0] : [] }; } catch { unetList = { at: Date.now(), names: [] }; }
+    }
+    return unetList.names.includes(name);
+  }
+  // 모델 · LoRA가 다 있으면 Anima 워크플로를 (처음 한 번) 등록하고 그 이름을, 없으면 원래 워크플로
+  async function animaWf(baseName, S) {
+    if (!(await hasUnet(ANIMA.unet)) || !(await hasLora(S.lora))) { console.warn("Anima 모델 또는 LoRA가 ComfyUI에 없어 원래 워크플로로", ANIMA.unet, S.lora); return baseName; }
+    const prompt = animaGraph(S), js = JSON.stringify(prompt);
+    if (made.get(ANIMA.name) !== js) {
+      await _api("/api/workflows", { json: { name: ANIMA.name, prompt, positive: { node: "5", field: "text" }, negative: { node: "6", field: "text" }, seeds: [{ node: "8", field: "seed" }], checkpoint: null, latent: "7", sampler: "", source: "" } });
+      made.set(ANIMA.name, js);
+    }
+    return ANIMA.name;
+  }
   let cur = ""; try { cur = localStorage.getItem(KEY) || ""; } catch {}
   if (cur === "ratatatat74") cur = "rata_bw";   // 예전 값
   if (!(cur in STYLES)) cur = "";
@@ -20,7 +54,7 @@
     s.innerHTML = Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join("");
     s.value = cur; s.onchange = () => set(s.value); sels.add(s); return s;
   };
-  const prefix = (k = cur) => { const S = STYLES[k]; return S && S.tag ? [`(${S.tag}:1.3)`, S.extra].filter(Boolean).join(", ") : ""; };
+  const prefix = (k = cur) => { const S = STYLES[k]; return S && S.tag ? [S.anima ? S.tag : `(${S.tag}:1.3)`, S.extra].filter(Boolean).join(", ") : ""; };   // Anima 트리거(@Esah)는 가중치 괄호 없이
   const refOf = (k) => { const S = STYLES[k], R = window.BC_STYLE_REFS || {}; return S && S.ref && R[S.ref] ? S.ref : ""; };
   // 참고 그림은 이번 실행에서 처음 쓸 때 ComfyUI input에 올림 (comfysetup.js와 같은 길)
   const upped = new Set();
@@ -84,7 +118,8 @@
     if (S && S.tag && url === "/api/generate" && opt && opt.json) {
       const j = { ...opt.json };
       if (!String(j.positive || "").includes(S.tag)) j.positive = prefix() + ", " + (j.positive || "");
-      if (j.workflow && j.workflow !== "builtin" && !/~style/.test(j.workflow)) j.workflow = await wf(j.workflow, cur);
+      if (S.anima) j.workflow = await animaWf(j.workflow, S);
+      else if (j.workflow && j.workflow !== "builtin" && !/~style/.test(j.workflow)) j.workflow = await wf(j.workflow, cur);
       opt = { ...opt, json: j };
     }
     return _api(url, opt);
