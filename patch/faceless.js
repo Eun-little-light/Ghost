@@ -6,8 +6,9 @@
 (() => {
   const norm = (t) => t.trim().replace(/^BREAK\s+/i, "").replace(/^\(+|\)+$/g, "").replace(/:[\d.]+$/, "").replace(/_/g, " ").toLowerCase();
   const HEAD = /^(\d\+?(boys?|girls?|others?)|multiple (boys|girls)|hetero|group sex|\dpeople)$/;
-  // 남자 얼굴이 자꾸 나와서 부정을 세게: male face 1.5 + 같은 뜻 태그들 (Anima는 괄호 가중치를 못 읽어 괄호 없이 — 여러 태그가 세기를 대신)
-  const NEG_FACE = [["male face", 1.5], ["man's face", 1.4], ["male head", 1.3], ["male eyes", 1.3], ["male focus", 1.2]];
+  // 남자 얼굴이 자꾸 나와서 부정을 세게: male face 1.5 + man's face
+  // male head · male eyes · male focus는 뺌 — 남자를 통째로 지워서 남자 없는 그림 · 여자에게 성기가 붙는 그림이 나옴 (Anima 기록 144장 중 남자 없음 13장)
+  const NEG_FACE = [["male face", 1.5], ["man's face", 1.4]];
   function fix(pos, neg, plain) {
     const W = 1.5, wt = (t, w) => (plain ? t : `(${t}:${w})`);
     const segs = String(pos || "").split(",").map((x) => x.trim()).filter(Boolean);

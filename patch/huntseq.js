@@ -841,7 +841,8 @@
     if (o.watchP && !s.date && !s.self && !s.solo && s.meet == null) pos.splice(1, 0, "(looking at viewer:1.25), eye contact, (pov:1.05), viewer out of frame");
     // 위험일 (오히려 원함) · 안에 사정: 그녀가 다리로 허리를 감아 껴안음
     if (cycleSel === "riskyWant" && /^(climax|finish)/.test(s.id) && o.fin === FINISH.inside && !s.solo) pos.splice(pos.length - 1, 0, "(leg lock:1.25), (legs wrapped around his waist:1.2), crossed ankles, holding him close");
-    if (sizeSel !== "normal" && !s.solo && !s.self && !s.date && s.meet == null && (s.duo || o.party > 2 || /^(ready|pose|climax|finish|deny)/.test(s.id))) pos.splice(pos.length - 1, 0, sizeSel === "huge" ? "(huge penis:1.3), veiny penis, (penis size difference:1.1)" + (/^(pose|deny|climax)/.test(s.id) ? ", (stomach bulge:1.05)" : "") : "(large penis:1.2), thick penis");
+    // 성기가 보이는 장면에만 (대화 · 키스 · 애무에 붙으면 남자 없이 여자 몸에 성기를 그림)
+    if (sizeSel !== "normal" && !s.solo && !s.self && !s.date && s.meet == null && /^(ready|pose|climax|finish|deny|oral|irrumatio|handjob|paizuri|footjob|thighjob|sixtynine|grind|clean)/.test(s.id)) pos.splice(pos.length - 1, 0, sizeSel === "huge" ? "(huge penis:1.3), veiny penis, (penis size difference:1.1)" + (/^(pose|deny|climax)/.test(s.id) ? ", (stomach bulge:1.05)" : "") : "(large penis:1.2), thick penis");
     // 다인(3인 이상): 머리 · 얼굴이 하나 더 생기거나 몸이 붙는 것 막기
     if (o.party > 2 && !s.solo && !s.self) neg.push("(extra head:1.3), (two heads:1.3), multiple heads, conjoined, extra face, fused bodies, extra arms, extra legs");
     // 여성 한 명: 만화 원고 그림체(작가 LoRA · 참고 그림)는 한 장에 여러 인물 · 컷을 그리려 함 → 둘째 여자 · 컷 나눔 · 말풍선 막기
@@ -900,6 +901,7 @@
     { const wr = String(stageWear(s.id, o.ch, o) || ""); if (/bodysuit|leotard|catsuit|cat suit/.test(wr) && !/\bdress\b/.test(wr)) P = P.replace(/\bdress(es)?\b/g, "bodysuit"); }
     // Anima(Esah)는 기본 미소가 강해 의도한 표정(울음 · 이 악물기 · 풀린 얼굴 …)을 미소로 덮음 → 장면에 미소가 없으면 부정에 미소
     if (animaOn() && !s.date && s.meet == null && !/smil|grin|smirk/.test(P)) neg.push("smile, grin, smirk");
+    if (animaOn()) { neg.push("futanari, futa with female, newhalf"); if (/\b(from behind|sex from behind)\b/.test(P)) P = P.split(/,\s*/).filter((t) => !/^\(?looking back( over shoulder)?(:[\d.]+\))?$/.test(t.trim())).join(", "); }   // Anima: 뒤에서 + 뒤돌아보기면 뒷모습 · 돌아본 여자를 따로 그림 (기록 15장)
     // 뒤에서 하는 구도인데 정면 시선(looking at viewer · eye contact)이 같이 있으면 뒷모습 · 앞모습 여자를 둘 그림 → 정면 시선 뺌
     if (/\b(from behind|sex from behind|looking back)\b/.test(P)) P = P.split(/,\s*/).filter((t) => !/^\(?(looking at viewer|eye contact|warm eyes)(:[\d.]+\))?$/.test(t.trim()) && !(/^after/.test(s.id) && /^\(?looking back( over shoulder)?(:[\d.]+\))?$/.test(t.trim()))).join(", ");   // 여운: 뒤돌아보기 + 여운 표정이 겹치면 앞 · 뒤 얼굴을 따로 그림
     P = handBudget(P);
