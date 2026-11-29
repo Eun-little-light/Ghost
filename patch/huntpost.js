@@ -396,6 +396,8 @@
     if (o && /^(ntr|ntori)$/.test(o.situ || "") && /^(climax|after|finish)/.test(sid)) s = ringOff(s, sid, o, si);
     { const b = bodyLine(sid, o, ap); if (b) { const i = s.indexOf("\n"); s = i < 0 ? s + b : s.slice(0, i) + b + s.slice(i); } }   // 몸의 반응: 첫 서술 문단 끝에
     if (opt && opt.on) s = speakOutfit(s, opt.on);   // 대사 속 옷 이름은 짧게 (서술은 그대로)
+    if (opt && opt.kneel) s = s.replace(/침대 끝에 머리를 젖힌 채 목을 길게 내맡긴다/g, "무릎을 꿇은 채 고개를 들어 목을 길게 내맡긴다").replace(/침대 끝에 머리를 젖힌 그녀/g, "무릎 꿇은 그녀").replace(/침대 끝에 머리를 젖힌 채/g, "무릎을 꿇은 채").replace(/시트를 움켜쥔 채 다리를 덜덜 떤다/g, "그의 허벅지를 움켜쥔 채 무릎을 덜덜 떤다").replace(/다리가 시트 위에서 퍼덕인다/g, "무릎이 바닥에서 덜덜 떨린다")
+      .replace(/(그녀의 )?두 손이 시트를 쥐어뜯는다/g, "그녀의 두 손이 그의 허벅지를 쥐어뜯는다").replace(/발가락이 시트를 긁는다/g, "발가락이 바닥을 긁는다").replace(/허리 아래로 시트가 흠뻑 젖는다/g, "무릎 아래 바닥이 흠뻑 젖는다");   // Anima: 무릎 꿇은 이라마치오 그림에 맞춤
     if (o && (o.nb === 1 || o.situ === "swap") && !/^(meet1|datetoy|dt_|video|ntrcall|ntrphoto)/.test(sid)) s = oneMan(s, o);   // 데이트 · 바깥 장면의 '남자들'은 주변 사람이라 그대로   // 그녀 곁의 남자가 한 명(스와핑은 각자 한 명): 덧붙은 말까지 다 붙은 뒤에
     return tidy(sceneFix(s, sid, o, opt && opt.wear));
   };
