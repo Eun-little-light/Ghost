@@ -83,8 +83,10 @@
     const raw = String(pos || "").split(",").map((x) => x.trim()).filter((t) => t && !/^BREAK$/i.test(t)).map((t) => t.replace(/^BREAK\s+/i, ""));
     const m = catMap(), items = dedupe(raw).map((x) => ({ ...x, c: catOf(x.k, m), w: weightOf(x.t) }));
     const front = (x) => x.c === CAT.head || x.c === CAT.pose;   // 인원 · 트리거 다음 바로 장면의 핵심 행위(체위)
-    const head = items.filter(front).sort((a, b) => a.c - b.c || a.i - b.i), strong = items.filter((x) => !front(x) && x.w >= 1.15).sort((a, b) => b.w - a.w || a.i - b.i);
-    const rest = items.filter((x) => !front(x) && x.w < 1.15).sort((a, b) => a.c - b.c || a.i - b.i);
+    // 외형 · 복장 · 배경은 강조 묶음으로 올리지 않음 — 모든 장에서 같은 순서의 고정 묶음이어야 캐릭터 · 옷 · 장소가 장마다 덜 바뀜
+    const ident = (x) => x.c === CAT.look || x.c === CAT.wear || x.c === CAT.bg;
+    const head = items.filter(front).sort((a, b) => a.c - b.c || a.i - b.i), strong = items.filter((x) => !front(x) && !ident(x) && x.w >= 1.15).sort((a, b) => b.w - a.w || a.i - b.i);
+    const rest = items.filter((x) => !front(x) && (ident(x) || x.w < 1.15)).sort((a, b) => a.c - b.c || a.i - b.i);
     return { text: [...head, ...strong, ...rest].map((x) => bare(x.t)).join(", "), before: raw.length, after: items.length, reordered: true };
   }
   function tidyNeg(neg) { const raw = String(neg || "").split(",").map((x) => x.trim()).filter(Boolean); return dedupe(raw).sort((a, b) => a.i - b.i).map((x) => x.t).join(", "); }

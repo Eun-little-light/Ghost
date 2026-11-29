@@ -374,7 +374,8 @@
     sheerTeddy: "시스루 테디", redBodystocking: "레드 오픈 바디스타킹", pasties: "니플 패치 · 끈 팬티", neonBikini: "형광 탄가 비키니", sheerShirtDress: "시스루 셔츠 원피스", wetTshirt: "젖은 흰 티셔츠", sheerBodysuit: "블랙 시스루 바디슈트", latexLingerie: "라텍스 란제리", ropeHarness: "로프 하네스 란제리", sheerNurse: "시스루 간호사 란제리", lingerieMaid: "란제리 메이드", microMini: "초미니 · 크롭 튜브톱", fishnetDress: "망사 미니 원피스", redBabydoll: "레드 시스루 베이비돌", garterOnly: "가터벨트 · 스타킹", cutoutDress: "컷아웃 보디콘 원피스", backlessDress: "등 파인 이브닝드레스", thongKnit: "크롭 니트 · 끈 티팬티", monokini: "컷아웃 모노키니", tubeDress: "튜브 미니 드레스", pantyhoseOnly: "스타킹 한 장", navySatin: "네이비 새틴 란제리", purpleLace: "퍼플 레이스 란제리", pinkFrill: "핑크 프릴 란제리", leopard: "호피 란제리", strappyCage: "스트랩 케이지 란제리", openTeddy: "오픈 테디", sheerOffice: "시스루 블라우스 오피스룩", bunnyLingerie: "바니 란제리", cowBikini: "젖소 무늬 비키니", sheerChemise: "시스루 슈미즈", thongLeotard: "하이레그 티백 레오타드", sheerSlip: "시스루 슬립", bondageQueen: "가죽 뷔스티에 세트", wetBikini: "젖은 흰 비키니", sequinLingerie: "반짝이 란제리",
     cheerleader: "치어리더", teacher: "교사 정장", chef: "셰프복", barista: "바리스타", grayskirtSuit: "그레이 스커트 정장", bellyDancer: "벨리댄서", cowgirlOutfit: "카우걸", hiking: "등산복", bikerSuit: "라이더 슈트", dealer: "카지노 딜러", miko: "무녀", knight: "여기사", catsuit: "블랙 캣슈트", hostess: "클럽 드레스", pantsuit: "여사장 바지 정장", yoga: "요가복", tracksuit: "트레이닝복", overallShorts: "멜빵 반바지", tankShorts: "탱크톱 · 핫팬츠", turtleSkirt: "터틀넥 · 롱스커트", linenDress: "린넨 셔츠 원피스", skiwear: "스키복", hanfu: "한푸", aodai: "아오자이", firefighter: "소방관 코스튬", mechanic: "정비공 작업복", volleyball: "배구 유니폼", flightSuit: "파일럿 점프슈트", detective: "탐정 코트", archer: "사냥꾼 코스튬", nunCostume: "수녀 코스튬", rockstar: "록 밴드 의상",
     devilLingerie: "악마 란제리", foxLingerie: "여우 꼬리 란제리", puppy: "강아지 코스튬 (목줄)", crotchless: "오픈 크로치 바디슈트", latexNurse: "라텍스 간호사", referee: "심판 코스튬", chinaLingerie: "시스루 치파오 란제리", bridalLingerie: "웨딩 란제리", shellBikini: "조개 비키니", genie: "지니 코스튬",
-    latexCat: "라텍스 고양이 수트", tapeOnly: "블랙 테이프 코스튬", chainBikini: "체인 비키니", prisoner: "죄수 코스튬", latexBunny: "라텍스 바니", bodyPaint: "바디페인팅", bikiniArmor: "비키니 아머", poleDancer: "폴댄서 의상", latexMaid: "라텍스 메이드", sheerPolice: "시스루 경찰 란제리" };
+    latexCat: "라텍스 고양이 수트", tapeOnly: "블랙 테이프 코스튬", chainBikini: "체인 비키니", prisoner: "죄수 코스튬", latexBunny: "라텍스 바니", bodyPaint: "바디페인팅", bikiniArmor: "비키니 아머", poleDancer: "폴댄서 의상", latexMaid: "라텍스 메이드", sheerPolice: "시스루 경찰 란제리",
+    cropHoodieMini: "크롭 후디 · 미니스커트", cropCardiganShorts: "크롭 가디건 · 숏팬츠", cropBlazerMini: "크롭 재킷 · 마이크로 미니", cropTeeMicro: "크롭 티 · 마이크로 미니", cropSweaterDolphin: "크롭 니트 · 돌핀 팬츠", cropCamiTennis: "크롭 캐미솔 · 테니스 스커트", tubeTopMicro: "튜브톱 · 마이크로 숏츠", cropBlouseMini: "크롭 블라우스 · 플리츠 미니", cropZipBike: "크롭 집업 · 바이커 쇼츠", cropTankDenim: "크롭 탱크톱 · 데님 미니" };
   // 란제리 — 브라 · 팬티 · 가터벨트 · 밴드 스타킹 한 벌. 만남(데이트 · 장소 도착 · 영상통화)은 데이트 옷 차림, 키스부터 란제리
   const LINGERIE = {
     lingerieBlack: "(black lace lingerie:1.2), black lace bra, black lace panties, (black garter belt:1.2), garter straps, black thighhighs, lace-trimmed legwear",
@@ -531,6 +532,17 @@
     poleDancer: "(pole dancer outfit:1.2), glitter micro bikini, clear platform heels, garter belt, body glitter",
     latexMaid: "(latex maid:1.2), (shiny black latex:1.2), glossy, shiny black latex mini dress, white frilled apron, maid headdress, black latex thighhighs",
     sheerPolice: "(see-through police lingerie:1.2), sheer black mini dress, police hat, badge, handcuffs, garter belt, black thighhighs",
+    // 짧고 크롭한 기장 (v1.87) — 옷 종류 판정(garment)이 맞게: 머리로 입는 윗옷은 crop top · hoodie · sweater · tank top, 단추는 cardigan · blouse
+    cropHoodieMini: "(cropped hoodie:1.2), midriff, navel, (pleated mini skirt:1.1), thighhighs, sneakers",
+    cropCardiganShorts: "(cropped cardigan:1.2), buttoned cardigan, midriff, navel, (denim short shorts:1.1), bare legs",
+    cropBlazerMini: "(cropped blazer:1.2), bandeau crop top, midriff, navel, (micro mini skirt:1.15), high heels",
+    cropTeeMicro: "(cropped t-shirt:1.2), underboob, midriff, navel, (micro mini skirt:1.15), bare legs",
+    cropSweaterDolphin: "(cropped sweater:1.2), off-shoulder, midriff, navel, (dolphin shorts:1.15), bare legs",
+    cropCamiTennis: "(cropped camisole:1.2), thin straps, midriff, navel, (white tennis skirt:1.1), bare legs",
+    tubeTopMicro: "(tube top:1.2), strapless crop top, midriff, navel, (micro shorts:1.15), bare legs",
+    cropBlouseMini: "(cropped blouse:1.2), front-tie blouse, midriff, navel, (pleated mini skirt:1.1), knee socks",
+    cropZipBike: "(cropped zip-up jacket:1.15), sports bra, midriff, navel, (bike shorts:1.15)",
+    cropTankDenim: "(cropped tank top:1.2), midriff, navel, (denim mini skirt:1.15), bare legs",
   };
   const DWEAR = {
     char: { n: "캐릭터 데이트 옷" },
@@ -764,6 +776,19 @@
   }
   const wearOf = (ch, key) => (key === "date" && DWEAR[dwearSel] && DWEAR[dwearSel].t ? DWEAR[dwearSel].t : key === "lounge" ? LOUNGE : LINGERIE[key] || (ch.outfits && ch.outfits[key]) || ch.wear);
 
+  // Anima 스킨십 장면은 1인칭(보는 사람 = 남자) — 원래 구도(그가 옆 · 뒤에서 …)를 1인칭 구도로 통째로 바꿈. 절정 장면(_fin)도 같은 객체의 tags를 불러서 따라옴
+  { const lieOr = (o, a, b) => (o.place && o.place.lie ? a : b);
+    const POV = {
+      warm_touch: () => "(pov:1.3), pov hands, (pov hand on her thigh:1.15), her face close to viewer, about to kiss, looking at viewer, half-closed eyes, blush, nervous, holding breath, upper body",
+      kiss: (o) => `(pov:1.3), (incoming kiss:1.3), (face close-up:1.2), her eyes closed, puckered lips, leaning toward viewer, pov hands on her cheeks, ${lieOr(o, "lying on back, from above", "back against wall, from front")}, blush, fully clothed`,
+      neck: () => "(pov:1.3), (extreme close-up:1.15), her neck, (her head tilted to the side:1.2), exposed neck, ear, pov hand on her shoulder, her eyes closed, shivering, her cheeks flushed, heavy breathing, fully clothed",
+      caress: (o) => `(pov:1.3), (${({ skirt: "pov hand under her skirt", dress: "pov hand under her dress", pants: "pov hand on her crotch over pants", shorts: "pov hand inside her shorts", linger: "pov hand inside her lace panties" })[garment(wearOf(o.ch, o.outfit)).bot] || "pov hand between her legs"}:1.2), groping over clothes, pov hand on her thigh, ${lieOr(o, "lying on bed, from above", "back against wall, from front")}, looking at viewer, squirming, upper body`,
+      chest: (o) => `(pov:1.3), (pov hands grabbing her breasts:1.25), breast grab, groping, ${lieOr(o, "lying on back, from above", "back against wall, from front")}, looking at viewer, her cheeks flushed, heavy breathing, upper body`,
+      nipple: (o) => `(pov:1.3), (pov hands pinching her nipples:1.25), nipple tweak, breast focus, ${lieOr(o, "lying on back, from above", "back against wall, from front")}, looking at viewer, her cheeks flushed, heavy breathing, close-up`,
+      hand: (o) => `(pov:1.3), (pov hand fingering her pussy:1.25), fingers in pussy, pussy focus, ${lieOr(o, "lying on back, spread legs, from above", "back against wall, one leg raised, legs apart, from front")}, looking at viewer, her cheeks flushed, heavy breathing, trembling`,
+    };
+    for (const [id, f] of Object.entries(POV)) { const st = STAGES.find((x) => x.id === id); if (!st) continue; const orig = st.tags; st.tags = (o) => (animaOn() ? f(o) : orig(o)); }
+  }
   // 영상통화 그림은 '침실 침대'로 고정돼 있어 대사가 화장실 · 베란다면 어긋남 → 대사에 처음 나오는 장소로 배경 · 자세를 바꿈 [장소, 배경, 앉은/선 자세, 누운 자세]
   const VC_PLACE = [
     [/화장실/, "bathroom, toilet, tiled wall, bathroom mirror, dim light", "sitting on closed toilet lid", "sitting on closed toilet lid, leaning back against wall"],
@@ -919,9 +944,14 @@
     // Anima 스킨십 장면(키스 · 목덜미 · 애무 · 옷 벗기기 · 가슴 · 손): faceless male + 바로 옆에서 하는 행동이 충돌해 남자를 멀리 두거나 · 칸을 나누거나 · 얼굴을 그림
     //  → 1인칭 시점(보는 사람 = 남자)으로: 얼굴은 화면에 없고 손만 들어와 그녀와 직접 닿음
     if (animaOn() && s.duo && /^(warm_touch|kiss|neck|caress|undress|chest|nipple|hand)/.test(s.id)) {
-      P = P.split(/,\s*/).filter((t) => !/^\(?(from side|from behind|side view|profile|male face out of frame|faceless male|male hugging woman from behind|man beside her)(:[\d.]+\))?$/.test(t.trim())).join(", ").replace(/\bhis (hands?|fingers?|lips|mouth)\b/g, "pov $1") + ", (pov:1.35), pov hands, first-person view, close-up";
+      P = P.split(/,\s*/).filter((t) => !/^\(?(from side|from behind|side view|profile|face-to-face|male face out of frame|faceless male|male hugging woman from behind|man beside her)(:[\d.]+\))?$/.test(t.trim())).join(", ").replace(/\bhis (hands?|fingers?|lips|mouth)\b/g, "pov $1") + ", (pov:1.35), pov hands, first-person view";
       neg.push("male face, man's face, man standing, multiple views");
     }
+    // Anima 행위 장면: 그녀에게 초점 · 남자는 화면 가장자리에 몸 일부만(얼굴은 화면 밖) — 참고 구도(solo focus · out of frame · 가까운 프레이밍)
+    if (animaOn() && s.duo && /^(oral|irrumatio|handjob|paizuri|footjob|thighjob|sixtynine|grind|ready|pose|deny|climax|finish|after|clean|size_)/.test(s.id))
+      P = P.split(/,\s*/).filter((t) => !/^\(?(male face out of frame|full body)(:[\d.]+\))?$/.test(t.trim())).join(", ") + ", (solo focus:1.2), (out of frame:1.1), male body partially visible, close framing";
+    // 애널을 고르지 않은 삽입 장면: 뒤에서 · 엉덩이 클로즈업이면 애널로 그리는 일이 있어 부정에
+    if (!o.anal && /\b(vaginal sex|penis in pussy|sex from behind)\b/.test(P)) neg.push("anal, anal sex, penis in anus, anal penetration");
     // 안에 사정 · 배 불룩: Danbooru의 internal cumshot은 '몸속 단면도(x-ray)' 그림이라 Anima가 그대로 그림 → 태그는 뺐고 부정에도 (두 그림체 모두)
     if (/cum in pussy|creampie|cum overflow|penis deep inside|stomach bulge/.test(P)) neg.push("x-ray, cross-section, internal cumshot, uterus, womb");
     // 뒤에서 하는 구도인데 정면 시선(looking at viewer · eye contact)이 같이 있으면 뒷모습 · 앞모습 여자를 둘 그림 → 정면 시선 뺌
@@ -1450,8 +1480,12 @@
   };
   let planText = "";
   const fmt = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return h ? `${h}시간 ${m}분` : m ? `${m}분 ${r ? r + "초" : ""}`.trim() : `${r}초`; };
+  // 애널은 '하면서' 목록에 섞여 잘 안 보여서 따로 '삽입' 칸으로 — 예전에 하면서에서 고른 애널은 이 칸으로 옮김
+  const DURING_UI = Object.fromEntries(Object.entries(DURING).filter(([k]) => k !== "anal"));
+  let analSel = !!ls.get("anal", false);
+  if ((sel.durs || []).includes("anal")) { analSel = true; ls.set("anal", true); sel.durs = sel.durs.filter((k) => k !== "anal"); saveSel("durs"); }
   // 목록마다 끝에 "전부" 버튼 (누르면 여러 개 한 번에 켜고 그 목록을 전부 고름 · 다시 누르면 첫 값만)
-  const seg = (id, obj, cur, all = true) => `<div class="seq-seg" id="${id}">${Object.entries(obj).map(([k, v]) => `<button type="button" data-v="${k}"${(Array.isArray(cur) ? cur.includes(k) : k === cur) ? ' class="on"' : ""}>${esc(typeof v === "string" ? v : v.n)}</button>`).join("")}${all ? `<button type="button" class="all" data-all="1" title="이 목록 전부 고르기">✚ 전부</button>` : ""}</div>`;
+  const seg =(id, obj, cur, all = true) => `<div class="seq-seg" id="${id}">${Object.entries(obj).map(([k, v]) => `<button type="button" data-v="${k}"${(Array.isArray(cur) ? cur.includes(k) : k === cur) ? ' class="on"' : ""}>${esc(typeof v === "string" ? v : v.n)}</button>`).join("")}${all ? `<button type="button" class="all" data-all="1" title="이 목록 전부 고르기">✚ 전부</button>` : ""}</div>`;
   sec.innerHTML = `
 <div class="seq-layout">
   <div class="card seq-opts">
@@ -1480,7 +1514,8 @@
     <div class="field"><label>옷 액션 · 묶기 <small class="muted">(여러 개 골라도 한 시퀀스에 다 들어감 · 고른 뒤 장면엔 결과가 이어짐 · 복장에 안 맞으면 건너뜀)</small></label>${seg("hsAct", ACTS, sel.acts)}</div>
     <div class="field"><label>숨은 성향 <small class="muted">(Wayward의 숨은 성향 — 여러 개 골라도 한 시퀀스에 다 들어감 · 그림 태그 · 표정 · 대사에 반영 · 낭만에 굶주림은 여운 · 뒷정리, 자기 몸에 솔직함은 자위 장면을 꼭 넣음)</small></label>${seg("hsLatent", TRAITS, sel.traits)}<small class="muted" id="hsLatentHint"></small></div>
     <div class="field"><label>애무 더하기 <small class="muted">(Hunt 애무 — 키스 · 목덜미 · 애무 · 가슴 · 손 · 입은 아래 단계 목록에 있음 · 고른 것은 한 시퀀스 안에 차례로 이어짐)</small></label>${seg("hsFore", FORES, sel.fores)}</div>
-    <div class="field"><label>하면서 <small class="muted">(Hunt '하면서' — 체위 장마다 돌아가며 하나씩 · 뒤돌아보며는 뒤에서 하는 체위만 · 애널로는 체위 전체)</small></label>${seg("hsDur", DURING, sel.durs)}</div>
+    <div class="field"><label>하면서 <small class="muted">(Hunt '하면서' — 체위 장마다 돌아가며 하나씩 · 뒤돌아보며는 뒤에서 하는 체위만)</small></label>${seg("hsDur", DURING_UI, sel.durs)}</div>
+    <div class="field"><label>삽입 <small class="muted">(애널을 고르면 모든 체위가 애널로 · 기본은 보지)</small></label>${seg("hsAnal", { vag: "보지 (기본)", anal: "애널" }, analSel ? "anal" : "vag", false)}</div>
     <div class="field"><label>도구 <small class="muted">(애무 · 자위 단계)</small></label>${seg("hsTool", TOOLS, sel.tools)}</div>
     <div class="field"><label>체위</label>${seg("hsPose", POSES, sel.poses)}<small class="muted">그녀의 절정</small>${seg("hsClimax", CLIMAXES, sel.climaxes)}</div>
     <div class="field"><label>사정 위치</label>${seg("hsFin", FINISH, sel.fins)}</div>
@@ -1594,7 +1629,7 @@
       const cxs = ["yes", "no", "both", "denyBoth"].filter((k) => (S.climaxes || [o.cx || "yes"]).includes(k));
       if (!cxs.length) cxs.push("yes");
       const fins = S.fins.length ? S.fins : ["stomach"];
-      const durs = (S.durs || []).filter((k) => k !== "anal"), anal = (S.durs || []).includes("anal");
+      const durs = (S.durs || []).filter((k) => k !== "anal"), anal = (S.durs || []).includes("anal") || analSel;
       let di = 0, fi = 0;
       const durNext = (pk) => { const c = durs.filter((d) => !DURING[d].ok || DURING[d].ok(POSES[pk])); return c.length ? c[di++ % c.length] : ""; };
       const push = (id, oo) => { const s = STAGES.find((x) => x.id === id); if (s && use(s)) jobs.push({ s, o: oo, pk: oo.pk, g }); };
@@ -1625,7 +1660,7 @@
     }
     return jobs;
   }
-  const SEGS = { hsParty: ["pgirls", GIRLS], hsPmode: ["pboys", BOYS], hsRole: ["proles", ROLES], hsRel: ["rels", RELS], hsSitu: ["situs", SITUS], hsLatent: ["traits", TRAITS], hsHair: ["hairs", HAIRS], hsEye: ["eyes", EYES], hsFore: ["fores", FORES], hsDur: ["durs", DURING], hsFace: ["faces", FACES], hsBust: ["busts", BUSTS], hsAct: ["acts", ACTS], hsClimax: ["climaxes", CLIMAXES], hsNude: ["clothes", CLOTH_MAIN], hsTime: ["times", TIMES], hsWeather: ["weathers", WEATHER], hsDate: ["dates", DATES], hsPlace: ["places", PLACES], hsTool: ["tools", TOOLS], hsPose: ["poses", POSES], hsFin: ["fins", FINISH] };
+  const SEGS = { hsParty: ["pgirls", GIRLS], hsPmode: ["pboys", BOYS], hsRole: ["proles", ROLES], hsRel: ["rels", RELS], hsSitu: ["situs", SITUS], hsLatent: ["traits", TRAITS], hsHair: ["hairs", HAIRS], hsEye: ["eyes", EYES], hsFore: ["fores", FORES], hsDur: ["durs", DURING_UI], hsFace: ["faces", FACES], hsBust: ["busts", BUSTS], hsAct: ["acts", ACTS], hsClimax: ["climaxes", CLIMAXES], hsNude: ["clothes", CLOTH_MAIN], hsTime: ["times", TIMES], hsWeather: ["weathers", WEATHER], hsDate: ["dates", DATES], hsPlace: ["places", PLACES], hsTool: ["tools", TOOLS], hsPose: ["poses", POSES], hsFin: ["fins", FINISH] };
   const ADDS = ["acts", "fores", "durs", "traits"];   // 조합이 아니라 한 시퀀스에 더하는 목록 (0개도 됨)
   function draw() {
     if (!multi) for (const k of Object.keys(sel)) if (!ADDS.includes(k) && sel[k].length > 1) { sel[k] = [sel[k][0]]; saveSel(k); }
@@ -1710,6 +1745,7 @@
   bindSeg("hsAttitude", (v) => { attSel = v; ls.set("attitude", v); pick("hsAttitude", v); });
   bindSeg("hsEmotion", (v) => { emSel = v; ls.set("emotion", v); pick("hsEmotion", v); });
   bindSeg("hsAphro", (v) => { apSel = v; ls.set("aphro", v); pick("hsAphro", v); });
+  bindSeg("hsAnal", (v) => { analSel = v === "anal"; ls.set("anal", analSel); pick("hsAnal", v); });
   bindSeg("hsSeduce", (v) => { sdSel = v; ls.set("seduce", v); pick("hsSeduce", v); });
   bindSeg("hsArousal", (v) => { arSel = v; ls.set("arousal", v); pick("hsArousal", v); });
   bindSeg("hsCycle", (v) => { cycleSel = v; ls.set("cycle", v); pick("hsCycle", v); });
