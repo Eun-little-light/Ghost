@@ -355,7 +355,7 @@
     anal: { n: "애널로 (체위 전체)" },
   };
   const FINISH = {
-    inside: { n: "안에", tags: "(ejaculation:1.3), (cum in pussy:1.4), (internal cumshot:1.3), (excessive cum:1.3), (cum overflow:1.35), (cum leaking from pussy:1.3), cum drip, cum pool, cum on thighs, penis deep inside, hips pressed together, sweat" },
+    inside: { n: "안에", tags: "(creampie:1.3), (excessive cum:1.35), (cum overflow:1.4), (cum leaking from pussy:1.4), cumdrip, cum pool, cum on thighs, after vaginal, sweat" },   // 안에서 싸는 순간(단면도로 그려짐) 대신 넘쳐 흘러나오는 모습
     stomach: { n: "배 위", tags: "(ejaculation:1.3), (cumshot:1.3), (pulling out:1.2), penis, (excessive cum:1.3), (cum on stomach:1.35), cum pool on stomach, cum on breasts, thick cum, cum string, sweat" },
     thighs: { n: "허벅지", tags: "(ejaculation:1.3), (cumshot:1.3), (pulling out:1.2), penis, (excessive cum:1.3), (cum on thighs:1.35), (cum on pussy:1.2), cum drip, thick cum, cum string, sweat" },
     breasts: { n: "가슴", tags: "(ejaculation:1.3), (cumshot:1.3), penis, (excessive cum:1.3), (cum on breasts:1.35), cum on face, cum on neck, thick cum, cum string, sweat, upper body, from above" },
@@ -664,7 +664,7 @@
     { id: "deny2", part: "pose", skip: (o) => o.cx !== "no" && o.cx !== "denyBoth", duo: 1, cloth: "main", n: () => "애태우기 · 2", tags: (o) => `${o.pose.tags}, penis inside, (begging:1.2), teary eyes, desperate, squirming, ${o.place.lie ? "gripping sheets" : "hands on wall"}, her cheeks flushed, heavy breathing, sweat, wet hair, unsatisfied` },
     { id: "climax", part: "pose", skip: isBoth, duo: 1, cloth: "main", n: () => "절정", tags: (o) => `${o.pose.tags}, sweat, wet hair, her cheeks flushed, orgasm, arched back, trembling, tears of pleasure` },
     // 동시 절정: 그녀와 그가 함께 — 사정 위치(안에 / 배 위 …)는 '사정 위치'에서 고른 대로
-    { id: "climax_both", part: "pose", skip: (o) => !isBoth(o), duo: 1, cloth: "main", n: (o) => `동시 절정 · ${o.fin.n}`, tags: (o) => `${o.pose.tags}, (simultaneous orgasm:1.25), (ejaculation:1.25), ${o.fin === FINISH.inside ? "(internal cumshot:1.25), (cum in pussy:1.3), (excessive cum:1.25), (cum overflow:1.3), cum leaking, penis deep inside, hips pressed together" : `(pulling out:1.1), cumshot, ${cumLoc(o)}`}, both climaxing, her orgasm, arched back, trembling, holding each other, sweat, wet hair, her cheeks flushed, tears of pleasure` },
+    { id: "climax_both", part: "pose", skip: (o) => !isBoth(o), duo: 1, cloth: "main", n: (o) => `동시 절정 · ${o.fin.n}`, tags: (o) => `${o.pose.tags}, (simultaneous orgasm:1.25), (ejaculation:1.25), ${o.fin === FINISH.inside ? "(penis in pussy:1.25), penis deep inside, hips pressed together, (cum overflow:1.35), cum leaking around penis, (excessive cum:1.3), cumdrip" : `(pulling out:1.1), cumshot, ${cumLoc(o)}`}, both climaxing, her orgasm, arched back, trembling, holding each other, sweat, wet hair, her cheeks flushed, tears of pleasure` },
     { id: "after1", part: "pose", duo: 1, cloth: "main", n: () => "여운 · 1", tags: (o) => `${o.pose.tags}, flushed, dazed, (afterglow:1.05), wet pussy, ${isBoth(o) ? cumLoc(o) + ", " : ""} (overstimulation:1.1), post-orgasm, sensitive, twitching, sweat` },
     { id: "after2", part: "pose", duo: 1, cloth: "main", n: () => "여운 · 2", tags: (o) => `${o.pose.tags}, flushed, dazed, (afterglow:1.05), ${isBoth(o) ? cumLoc(o) + ", " : ""} (overstimulation:1.2), post-orgasm, body jerk, legs shaking, ${o.place.lie ? "gripping sheets" : "hands on wall"}, sweat, wet hair` },
     { id: "finish", part: "pose", skip: isBoth, duo: 1, cloth: "main", n: (o) => `사정 · ${o.fin.n}`, tags: (o) => `${o.pose.stand && !o.place.lie ? "standing, back against wall" : "lying on back, spread legs"}, ${o.fin.tags}, her cheeks flushed, heavy breathing` },
@@ -902,6 +902,8 @@
     // Anima(Esah)는 기본 미소가 강해 의도한 표정(울음 · 이 악물기 · 풀린 얼굴 …)을 미소로 덮음 → 장면에 미소가 없으면 부정에 미소
     if (animaOn() && !s.date && s.meet == null && !/smil|grin|smirk/.test(P)) neg.push("smile, grin, smirk");
     if (animaOn()) { neg.push("futanari, futa with female, newhalf"); if (/\b(from behind|sex from behind)\b/.test(P)) P = P.split(/,\s*/).filter((t) => !/^\(?looking back( over shoulder)?(:[\d.]+\))?$/.test(t.trim())).join(", "); }   // Anima: 뒤에서 + 뒤돌아보기면 뒷모습 · 돌아본 여자를 따로 그림 (기록 15장)
+    // 안에 사정 · 배 불룩: Danbooru의 internal cumshot은 '몸속 단면도(x-ray)' 그림이라 Anima가 그대로 그림 → 태그는 뺐고 부정에도 (두 그림체 모두)
+    if (/cum in pussy|creampie|cum overflow|penis deep inside|stomach bulge/.test(P)) neg.push("x-ray, cross-section, internal cumshot, uterus, womb");
     // 뒤에서 하는 구도인데 정면 시선(looking at viewer · eye contact)이 같이 있으면 뒷모습 · 앞모습 여자를 둘 그림 → 정면 시선 뺌
     if (/\b(from behind|sex from behind|looking back)\b/.test(P)) P = P.split(/,\s*/).filter((t) => !/^\(?(looking at viewer|eye contact|warm eyes)(:[\d.]+\))?$/.test(t.trim()) && !(/^after/.test(s.id) && /^\(?looking back( over shoulder)?(:[\d.]+\))?$/.test(t.trim()))).join(", ");   // 여운: 뒤돌아보기 + 여운 표정이 겹치면 앞 · 뒤 얼굴을 따로 그림
     P = handBudget(P);
@@ -1953,7 +1955,7 @@
     const place = PLACES[meta.placek] || pick(PLACES, (v) => hitAll(p, v.bg, 3), "home");
     const PSIG = [["shoulders", /legs over shoulders/], ["armPull", /arm grab|arms pulled back/], ["bedEdge", /edge of bed/], ["reverse", /reverse cowgirl/], ["fold", /mating press/], ["prone", /prone bone/], ["wallBack", /leg lift.*(behind|cheek against wall)|pinned against wall from behind/], ["allfours", /all fours|doggystyle/], ["doggy", /bent over/], ["side", /spooning/], ["lifted", /carrying/], ["cowgirl", /cowgirl position|girl on top/], ["wall", /against wall|back against wall/], ["press", /missionary/]];
     const pose = POSES[meta.posek] || POSES[(PSIG.find(([, r]) => r.test(p)) || ["press"])[0]];
-    const fin = FINISH[meta.fink] || (/cum in pussy|internal cumshot/.test(p) ? FINISH.inside : /cum on thighs/.test(p) ? FINISH.thighs : /cum on breasts/.test(p) ? FINISH.breasts : FINISH.stomach);
+    const fin = FINISH[meta.fink] || (/cum in pussy|internal cumshot|creampie|cum leaking from pussy/.test(p) ? FINISH.inside : /cum on thighs/.test(p) ? FINISH.thighs : /cum on breasts/.test(p) ? FINISH.breasts : FINISH.stomach);
     const outfit = (meta.outk && OUTFITS[meta.outk] && meta.outk) || /white lace lingerie/.test(p) ? "lingerieWhite" : /black lace lingerie/.test(p) ? "lingerieBlack" : (Object.keys(OUTFITS).find((k) => OUTFITS[k] === (meta.of || g.of)) || (has(p, "loungewear") ? "lounge" : "work"));
     const date = pick(DATES, (v) => hitAll(p, v.pose, 2), "restaurant");
     const dur = meta.durk != null ? meta.durk : Object.keys(DURING).find((k) => DURING[k].tags && hitAll(p, DURING[k].tags, 1)) || "";
