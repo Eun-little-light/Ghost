@@ -332,12 +332,6 @@
     return [`(${gTag(o.ng)}:${W})`, `(${bTag(o.nb)}:${W})`, o.ng > 1 ? "(multiple girls:1.15)" : "", o.nb > 1 ? "(multiple boys:1.15)" : "", "(group sex:1.15)", o.ng + o.nb === 3 && o.nb > 1 ? "mmf threesome" : "", lay,
       "adult male, (faceless male:1.35), (head out of frame:1.25), (male face out of frame:1.2), hetero"].filter(Boolean).join(", ");
   };
-  // 그림 속 인원수 (태거): 여성 · 남성 수를 읽음 — 못 읽으면 null
-  const countOf = (tags) => {
-    const T = (tags || []).map((x) => String(typeof x === "string" ? x : x.tag || x.name || "").toLowerCase().replace(/_/g, " ").trim());
-    const pick = (re) => { const s = new Set(); for (const x of T) { const m = x.match(re); if (m) s.add(m[1] ? +m[1] : 1); } return s.size ? s : null; };
-    return { g: pick(/^(?:(\d)\+?girls|1girl)$/), b: pick(/^(?:(\d)\+?boys|1boy)$/) };
-  };
   // 구경꾼 없이 전원 참여
   const partyAct = (o) => o.ng > 1 && o.nb > 1
     // 여성 여럿 + 남성 여럿: 짝마다 따로 (여성끼리 · 손 태그는 사람을 더 그리게 만들어서 뺌)
@@ -1881,40 +1875,6 @@
     saveRun(); resumeBtn();
     toast("Hunt 시퀀스를 멈췄어요. '이어서 생성'으로 남은 장을 계속 만들 수 있어요 (그리던 한 장은 끝까지 그려질 수 있음)");
   };
-  // 인원수 자동 확인: 다인원 장면은 태거로 여성 · 남성 수를 세어 틀리면 다시 그림
-  let countFix = false;   // 인원수 자동 확인은 뺌 (태거 연산 때문에 생성이 느려짐) — 다인 장면도 바로 완료
-  // 다시 그릴 횟수: 다인 인원 확인(켰을 때) 3번 / 작가 그림체 + 여성 한 명 장면은 1번 (만화 원고 LoRA가 둘째 여자 · 컷 나눔을 약 8% 그림)
-  const maxTries = (r) => (r.pc && countFix ? 3 : window.BC_STYLE && BC_STYLE.get() && !(r.pc && r.pc[0] > 1) ? (BC_STYLE.STYLES[BC_STYLE.get()] || {}).anima ? 3 : 1 : 0);   // Anima는 둘째 여자가 더 잦아 3번까지
-  async function checkCount(s, im) {
-    const r = s.rec;
-    setSlot(s, "run", "인원 확인 중", 0.98);
-    let c = null;
-    try {
-      const b = await (await fetch(imgURL(im))).blob();
-      const fd = new FormData();
-      fd.append("image", new File([b], im.filename || "x.png", { type: b.type || "image/png" }));
-      fd.append("model", "wd-eva02-large-tagger-v3"); fd.append("threshold", "0.3"); fd.append("charThreshold", "0.85"); fd.append("exclude", "");
-      const t = await api("/api/tagger", { method: "POST", body: fd });
-      c = countOf((t && t.tags) || []);
-      c.views = ((t && t.tags) || []).some((x) => /multiple views|comic|2koma|split screen/.test(String(typeof x === "string" ? x : x.tag || x.name || "").replace(/_/g, " ")));
-    } catch {}
-    const [wg, wb] = r.pc || [1, 0];   // 작가 그림체 확인(여성 한 명 장면)은 pc 없이 옴
-    const bad = c && ((c.g && !c.g.has(wg)) || (wb && c.b && !c.b.has(wb)) || c.views);
-    r.cnt = c ? `${c.g ? [...c.g].join("·") : "?"}여 ${c.b ? [...c.b].join("·") : "?"}남` : "";
-    if (!bad) { r.img = im; saveRun(); setSlot(s, "done", r.tries ? `완료 (${r.tries}번 다시)` : "완료", 1); showImg(s, im); return; }
-    // 틀린 그림은 기록에서 뺌 (ComfyUI 출력 폴더 원본은 그대로) → 같은 장을 새 시드로
-    r.tries = (r.tries || 0) + 1; r.img = null;   // 다른 경로로 먼저 완료 처리됐어도 새 그림을 기다림
-    try { await api("/api/history?id=" + encodeURIComponent(s.id), { method: "DELETE" }); state.history = (state.history || []).filter((h) => h.id !== s.id); } catch {}
-    byId.delete(s.id);
-    try {
-      const params = r.duo ? { width: 1216, height: 832, batch: 1 } : { width: 832, height: 1216, batch: 1 };
-      const res = await api("/api/generate", { json: { workflow: pickWf(r.duo), positive: r.pos, negative: r.neg, params: r.seed ? { ...params, seed: r.seed } : params, randomSeed: !r.seed, ...(r.bust && r.bust !== "global" ? { bust: r.bust } : {}) } });
-      r.pid = res.prompt_id; s.id = r.pid; s.checked = 0; saveRun();
-      if (window.BC_LINE) BC_LINE.set(r.pid, { t: r.line, n: r.cn, cid: r.cid, cn: r.cn, of: r.of, sid: r.sid, rel: r.rel, situ: r.situ, ng: r.ng, nb: r.nb, watch: r.watch, absent: r.absent, posek: r.posek, placek: r.placek, fink: r.fink, outk: r.outk, cx: r.cx, anal: r.anal, durk: r.durk, mem: r.mem });
-      byId.set(r.pid, s); state.myPrompts && state.myPrompts.add(r.pid);
-      setSlot(s, "", `인원 다시 ${r.tries}/${maxTries(r)} (${c.views ? "컷 나뉨" : r.cnt} → ${wg}여${wb ? ` ${wb}남` : ""})`);
-    } catch (e) { r.img = im; saveRun(); setSlot(s, "done", "완료 (다시 요청 실패)", 1); showImg(s, im); }
-  }
   // ✏ 인물 이름: Hunt 인물 이름을 직접 정함 (이 PC에 저장 · 비우면 기본 이름) — 배포용엔 이름이 없어서 여기서 붙임
   { const btn = $q("#hsNameBtn"), box = $q("#hsNames");
     const paint = () => { box.innerHTML = `<div class="muted" style="font-size:12px;margin-bottom:4px">Hunt 인물 이름 — 목록 · 묶음 이름 · 대사(함께하는 그녀 이름)에 쓰임. 비우면 기본 이름</div>` + (window.BC_HUNT_CHARS || []).map((c) => `<label style="display:flex;gap:6px;align-items:center;margin:2px 0"><span class="muted" style="width:110px;font-size:12px">${esc(c.age + "세 " + c.job)}</span><input type="text" data-hid="${c.id}" value="${esc(c.name === c.defName ? "" : c.name)}" placeholder="${esc(c.defName)}" style="flex:1"></label>`).join("") + `<button type="button" class="mini" id="hsNameSave">저장</button>`; };
@@ -1922,7 +1882,6 @@
     box.addEventListener("click", (e) => { if (e.target.id !== "hsNameSave") return; box.querySelectorAll("input[data-hid]").forEach((i) => window.BC_HUNT_NAME_SET && BC_HUNT_NAME_SET(i.dataset.hid, i.value)); toast("인물 이름을 저장했어요", "ok"); paint(); try { fillChars(); } catch {} try { draw(); } catch {} }); }
   callJagi = !!ls.get("calljagi", false);
   { const cj = $q("#hsCallJagi"); if (cj) cj.onchange = () => { callJagi = cj.checked; ls.set("calljagi", callJagi); }; }
-  { const cb = $q("#hsCountFix"); if (cb) cb.onchange = () => { countFix = cb.checked; ls.set("countfix", countFix); }; }
   const es = new EventSource("/api/events");
   es.onmessage = (e) => {
     let m; try { m = JSON.parse(e.data); } catch { return; }
@@ -1936,7 +1895,6 @@
       const im = d.images && d.images[0];
       if (!im) { setSlot(s, "err", "이미지 없음"); return; }
       if (s.t0) { const dt = (Date.now() - s.t0) / 1000; if (dt > 1 && dt < 600) { secs = Math.round((secs * 0.7 + dt * 0.3) * 10) / 10; ls.set("secs", secs); } }
-      if (s.rec && maxTries(s.rec) && (s.rec.tries || 0) < maxTries(s.rec) && !s.checked) { s.checked = 1; showImg(s, im); checkCount(s, im); return; }   // 인원 확인하는 동안에도 그림은 먼저 보여 줌 (틀리면 다시 그린 그림으로 바뀜)
       if (s.rec) { s.rec.img = im; saveRun(); }
       setSlot(s, "done", "완료", 1);
       showImg(s, im);
