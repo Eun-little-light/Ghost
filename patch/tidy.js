@@ -78,13 +78,23 @@
     if (weighted.length > MAX_WEIGHTED) for (const x of weighted) if (x.c > CAT.look) { x.t = bare(x.t); unweighted++; }
     return { text: items.map((x) => x.t).join(", "), before: raw.length, after: items.length, unweighted, reordered: true };
   }
+  // Anima(Qwen 텍스트 인코더)는 (태그:1.3) 괄호를 못 읽고 앞쪽 태그를 더 따름 → 가중치를 순서로: 인원 · 트리거 → 가중치 높던 태그(표정 · 몸 반응 · 체위) → 나머지, 괄호는 벗김
+  function animaPos(pos) {
+    const raw = String(pos || "").split(",").map((x) => x.trim()).filter((t) => t && !/^BREAK$/i.test(t)).map((t) => t.replace(/^BREAK\s+/i, ""));
+    const m = catMap(), items = dedupe(raw).map((x) => ({ ...x, c: catOf(x.k, m), w: weightOf(x.t) }));
+    const front = (x) => x.c === CAT.head || x.c === CAT.pose;   // 인원 · 트리거 다음 바로 장면의 핵심 행위(체위)
+    const head = items.filter(front).sort((a, b) => a.c - b.c || a.i - b.i), strong = items.filter((x) => !front(x) && x.w >= 1.15).sort((a, b) => b.w - a.w || a.i - b.i);
+    const rest = items.filter((x) => !front(x) && x.w < 1.15).sort((a, b) => a.c - b.c || a.i - b.i);
+    return { text: [...head, ...strong, ...rest].map((x) => bare(x.t)).join(", "), before: raw.length, after: items.length, reordered: true };
+  }
   function tidyNeg(neg) { const raw = String(neg || "").split(",").map((x) => x.trim()).filter(Boolean); return dedupe(raw).sort((a, b) => a.i - b.i).map((x) => x.t).join(", "); }
 
   const _api = api;
   api = (url, opt) => {
-    if (on && url === "/api/generate" && opt && opt.json && opt.json.positive) {
+    const anima = !!(opt && opt.json && /^Claude_Anima/.test(String(opt.json.workflow || "")));   // Anima는 정리를 꺼도 괄호를 벗겨야 함
+    if ((on || anima) && url === "/api/generate" && opt && opt.json && opt.json.positive) {
       try {
-        const p = tidyPos(opt.json.positive), n = tidyNeg(opt.json.negative);
+        const p = anima ? animaPos(opt.json.positive) : tidyPos(opt.json.positive), n = anima ? tidyNeg(opt.json.negative).split(", ").map(bare).join(", ") : tidyNeg(opt.json.negative);
         last = { time: Date.now(), before: p.before, after: p.after, unweighted: p.unweighted || 0, reordered: p.reordered, positive: p.text };
         opt = { ...opt, json: { ...opt.json, positive: p.text, negative: n } };
         drawSetting();

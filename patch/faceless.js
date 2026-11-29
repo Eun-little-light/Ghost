@@ -24,7 +24,8 @@
   }
   const _api = api;
   api = (url, opt) => {
-    if (url === "/api/generate" && opt && opt.json) { const r = fix(opt.json.positive, opt.json.negative, /^Claude_Anima/.test(String(opt.json.workflow || ""))); if (r) opt = { ...opt, json: { ...opt.json, ...r } }; }
+    // Anima도 가중치를 붙임 → tidy.js가 맨 마지막에 앞쪽 순서로 바꿈
+    if (url === "/api/generate" && opt && opt.json) { const r = fix(opt.json.positive, opt.json.negative, false); if (r) opt = { ...opt, json: { ...opt.json, ...r } }; }
     return _api(url, opt);
   };
   window.BC_FACELESS = { fix };

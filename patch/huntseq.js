@@ -729,8 +729,8 @@
   const LEAD_TAG = { mutual: "", her: ", (girl leaning in:1.15), her hand on his chest", him: ", (his hand on her cheek:1.15), man leaning in", drunk: ", (drunk:1.15), flushed cheeks, holding wine glass, unfocused eyes" };
   { const i = STAGES.findIndex((s) => s.id === "kiss");
     if (i >= 0) STAGES.splice(i, 0,
-      { id: "warm_talk", part: "pre", mouth: "warm_talk", duo: 1, cloth: "main", neg: "sex, penis, nude, nipples, pussy, cum", n: (o) => (placeFlags(o && o.place).drink ? "술 한잔 · 대화" : "대화 · 분위기"), tags: (o) => { const f = placeFlags(o && o.place); return (f.stand ? "standing close together" : "sitting close together") + (f.drink ? ", (holding glasses:1.1), drinks on table" : "") + ", talking, soft smile, blush, eye contact, intimate atmosphere, from side, upper body" + (LEAD_TAG[leadSel] || ""); } },   // 술 · 앉을 곳이 없는 장소면 술잔 · 앉기 없이
-      { id: "warm_touch", part: "pre", mouth: "warm_touch", after: "warm_talk", duo: 1, cloth: "main", neg: "sex, penis, nude, nipples, pussy, cum", n: () => "스킨십이 시작되는 순간", tags: () => "(hand on another's thigh:1.15), (faces close together:1.2), about to kiss, half-closed eyes, blush, nervous, holding breath, from side, upper body" + (LEAD_TAG[leadSel] || "") }); }
+      { id: "warm_talk", part: "pre", mouth: "warm_talk", duo: 1, cloth: "wear", neg: "sex, penis, nude, nipples, pussy, cum", n: (o) => (placeFlags(o && o.place).drink ? "술 한잔 · 대화" : "대화 · 분위기"), tags: (o) => { const f = placeFlags(o && o.place); return (f.stand ? "standing close together" : "sitting close together") + (f.drink ? ", (holding glasses:1.1), drinks on table" : "") + ", talking, soft smile, blush, eye contact, intimate atmosphere, from side, upper body" + (LEAD_TAG[leadSel] || ""); } },   // 술 · 앉을 곳이 없는 장소면 술잔 · 앉기 없이
+      { id: "warm_touch", part: "pre", mouth: "warm_touch", after: "warm_talk", duo: 1, cloth: "wear", neg: "sex, penis, nude, nipples, pussy, cum", n: () => "스킨십이 시작되는 순간", tags: () => "(hand on another's thigh:1.15), (faces close together:1.2), about to kiss, half-closed eyes, blush, nervous, holding breath, from side, upper body" + (LEAD_TAG[leadSel] || "") }); }
   // 자지 크기 '아주 큼': 펠라치오 앞에서 보고 놀라기 → 사랑스럽게 보기
   { const i = STAGES.findIndex((s) => s.id === "oral");
     if (i >= 0) STAGES.splice(i, 0,
@@ -898,6 +898,10 @@
     if (linger && garment(LINGERIE[o.outfit]).top === "linger" && !s.date && !s.solo && s.meet == null) P = P.replace(/fully clothed/g, "wearing only lingerie").replace(/, crotch hole/g, "").replace(/pantyhose/g, "thighhighs");
     // 바디슈트 · 레오타드 · 캣슈트는 원피스로 분류되지만, 장면 태그의 'dress'가 남으면 원피스 입은 둘째 여자가 그려짐 → 그 옷 이름으로
     { const wr = String(stageWear(s.id, o.ch, o) || ""); if (/bodysuit|leotard|catsuit|cat suit/.test(wr) && !/\bdress\b/.test(wr)) P = P.replace(/\bdress(es)?\b/g, "bodysuit"); }
+    // Anima(Esah)는 기본 미소가 강해 의도한 표정(울음 · 이 악물기 · 풀린 얼굴 …)을 미소로 덮음 → 장면에 미소가 없으면 부정에 미소
+    if (animaOn() && !s.date && s.meet == null && !/smil|grin|smirk/.test(P)) neg.push("smile, grin, smirk");
+    // 뒤에서 하는 구도인데 정면 시선(looking at viewer · eye contact)이 같이 있으면 뒷모습 · 앞모습 여자를 둘 그림 → 정면 시선 뺌
+    if (/\b(from behind|sex from behind|looking back)\b/.test(P)) P = P.split(/,\s*/).filter((t) => !/^\(?(looking at viewer|eye contact|warm eyes)(:[\d.]+\))?$/.test(t.trim()) && !(/^after/.test(s.id) && /^\(?looking back( over shoulder)?(:[\d.]+\))?$/.test(t.trim()))).join(", ");   // 여운: 뒤돌아보기 + 여운 표정이 겹치면 앞 · 뒤 얼굴을 따로 그림
     P = handBudget(P);
     if (/\bphone\b|cellphone/.test(P)) { P = P.replace(/\bcellphone\b/g, "smartphone").replace(/holding phone\b/g, "holding smartphone") + ", (smartphone:1.15), modern smartphone"; neg.push("flip phone, feature phone, old cellphone, landline phone, rotary phone, telephone receiver, payphone"); }   // 휴대폰은 스마트폰으로 (옛날 전화기 안 나오게)
     if (s.duo) neg.push("dark-skinned male, dark skin male");   // 프롬프트에 없는데 자주 나옴

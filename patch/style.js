@@ -12,7 +12,8 @@
     // Anima 계열(SDXL 아님): 모델 · 텍스트 인코더 · VAE가 따로라 고른 워크플로 대신 아래 ANIMA 워크플로로 생성
     esah: { n: "Esah · Anima (부드러운 역광 · 파스텔)", anima: 1, tag: "@Esah", extra: "pastel colors, soft colors, soft lighting", lora: "Esah_v01.safetensors", lw: 1 },
   };
-  // 같은 시드 비교: anima turbo v1.1 · 12 steps · CFG 1.5 · euler_ancestral/simple · Esah 1.0이 참고 그림에 가장 가까움
+  // 같은 시드 비교: anima turbo v1.1 · 12 steps · euler_ancestral/simple · Esah 1.0이 참고 그림에 가장 가까움
+  //  CFG 2.0: 시퀀스 15장 비교에서 표정 · 반응 태그 평균 5.2 → 6.1개 (그림체 유지 · Esah를 0.8로 낮추면 그림체도 흐리고 둘째 여자 4/15)
   const ANIMA = { name: "Claude_Anima_Esah", unet: "anima_turboV11.safetensors", te: "qwen_3_06b_base.safetensors", vae: "qwen_image_vae.safetensors" };
   const animaGraph = (S) => ({
     1: { _meta: { title: "Anima model" }, class_type: "UNETLoader", inputs: { unet_name: ANIMA.unet, weight_dtype: "default" } },
@@ -22,7 +23,7 @@
     5: { _meta: { title: "Positive" }, class_type: "CLIPTextEncode", inputs: { clip: ["2", 0], text: "@Esah, 1girl, solo" } },
     6: { _meta: { title: "Negative" }, class_type: "CLIPTextEncode", inputs: { clip: ["2", 0], text: "worst quality, low quality, lowres, bad anatomy, bad hands, text, watermark" } },
     7: { _meta: { title: "Size" }, class_type: "EmptySD3LatentImage", inputs: { width: 896, height: 1152, batch_size: 1 } },
-    8: { _meta: { title: "Sampler (turbo)" }, class_type: "KSampler", inputs: { model: ["4", 0], positive: ["5", 0], negative: ["6", 0], latent_image: ["7", 0], seed: 0, steps: 12, cfg: 1.5, sampler_name: "euler_ancestral", scheduler: "simple", denoise: 1 } },
+    8: { _meta: { title: "Sampler (turbo)" }, class_type: "KSampler", inputs: { model: ["4", 0], positive: ["5", 0], negative: ["6", 0], latent_image: ["7", 0], seed: 0, steps: 12, cfg: 2.0, sampler_name: "euler_ancestral", scheduler: "simple", denoise: 1 } },
     9: { _meta: { title: "VAEDecode" }, class_type: "VAEDecode", inputs: { samples: ["8", 0], vae: ["3", 0] } },
     10: { _meta: { title: "SaveImage" }, class_type: "SaveImage", inputs: { images: ["9", 0], filename_prefix: "Claude/anima_esah" } },
   });
@@ -120,8 +121,7 @@
       if (!String(j.positive || "").includes(S.tag)) j.positive = prefix() + ", " + (j.positive || "");
       if (S.anima) {
         j.workflow = await animaWf(j.workflow, S);
-        // Anima 텍스트 인코더(Qwen3)는 SDXL식 (태그:1.3) 가중치를 글자 그대로 읽어 엉뚱하게 그림 → 괄호를 벗김
-        if (j.workflow === ANIMA.name) for (const f of ["positive", "negative"]) j[f] = String(j[f] || "").replace(/\(([^():]+):\s*[\d.]+\)/g, "$1");
+        // (태그:1.3) 괄호는 tidy.js가 맨 마지막에 '가중치 → 앞쪽 순서'로 바꾸며 벗김 (여기서 벗기면 무엇이 강조였는지 잃음)
         // Anima는 가로 그림에서 같은 여자를 둘 그리는 일이 두 배 잦음(기록 154장: 가로 15% · 세로 8%) → 세로로
         if (j.workflow === ANIMA.name && j.params && j.params.width > j.params.height) j.params = { ...j.params, width: j.params.height, height: j.params.width };
       }

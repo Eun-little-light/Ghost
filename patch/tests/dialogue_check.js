@@ -107,6 +107,8 @@ if (ntoriHits < 7) fails.push(`네토리 데이트에 상황 말이 드묾 (${nt
 if (dateHits < 7) fails.push(`네토라레 데이트에 상황 말이 드묾 (${dateHits}/10)`);
 if (window.BC_GEN2 && BC_GEN2.lv) { const h = BC_GEN2.lv('나 이제 정액받이니까요♡ 정액받이예요♡ 좋아요~', 2); if (/요/.test(h)) fails.push('반말 변환 (♡ · ~ 끝): ' + h); }
 if (window.BC_GEN2 && BC_GEN2.lv) { const c =BC_GEN2.lv('당신이 보라고 하면… 당신을 좋아해요. 당신은 몰라요', 2); if (!/네가 보라고/.test(c) || /너이|너을|너은/.test(c)) fails.push('반말 변환: ' + c); }
+// 모든 패치 모듈 문법 (하나라도 깨지면 묶인 app.js 전체가 안 뜸 — 한 줄 블록 안 // 주석 같은 실수)
+for (const f of fs.readdirSync(path.join(__dirname, '..')).filter((x) => x.endsWith('.js'))) { try { new Function(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')); } catch (e) { fails.push(`문법 오류 ${f}: ${e.message}`); } }
 const uniq = [...new Set(fails)];
 console.log(uniq.length ? 'FAIL\n- ' + uniq.join('\n- ') : 'ALL OK (30회)');
 process.exit(uniq.length ? 1 : 0);
