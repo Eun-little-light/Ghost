@@ -94,6 +94,8 @@
     const anima = !!(opt && opt.json && /^Claude_Anima/.test(String(opt.json.workflow || "")));   // Anima는 정리를 꺼도 괄호를 벗겨야 함
     if ((on || anima) && url === "/api/generate" && opt && opt.json && opt.json.positive) {
       try {
+        // 뒤에서 하는 구도(1인칭 아님)에 정면 시선이 섞이면 뒷모습 · 앞모습 여자를 둘 그림 — 대사 → 태그 등 어디서 붙든 마지막에 뺌
+        { const ps = String(opt.json.positive); if (/\b(from behind|sex from behind)\b/.test(ps) && !/\bpov\b/.test(ps)) opt = { ...opt, json: { ...opt.json, positive: ps.split(",").filter((t) => !/^(looking at viewer|eye contact)$/.test(norm(t))).join(",") } }; }
         const p = anima ? animaPos(opt.json.positive) : tidyPos(opt.json.positive), n = anima ? tidyNeg(opt.json.negative).split(", ").map(bare).join(", ") : tidyNeg(opt.json.negative);
         last = { time: Date.now(), before: p.before, after: p.after, unweighted: p.unweighted || 0, reordered: p.reordered, positive: p.text };
         opt = { ...opt, json: { ...opt.json, positive: p.text, negative: n } };

@@ -387,7 +387,7 @@
     maid: "(maid:1.2), black short maid dress, frilled white apron, maid headdress, puffy short sleeves, white thighhighs, mary janes",
     nurse: "(nurse:1.2), white short nurse dress, nurse cap, white thighhighs, unbuttoned collar, cleavage",
     china: "(china dress:1.2), red qipao, side slit, pelvic curtain, bare legs, sleeveless, high heels",
-    latex: "(black latex bodysuit:1.25), shiny clothes, front zipper, elbow gloves, high-heeled boots, cleavage",
+    latex: "(black latex bodysuit:1.25), (shiny black latex:1.2), glossy, front zipper, black latex elbow gloves, black high-heeled boots, cleavage",
     police: "(police costume:1.2), dark blue short tight dress, police hat, badge, black thighhighs, high heels, handcuffs on belt",
     stewardess: "(flight attendant uniform:1.2), navy pencil skirt, white blouse, neck scarf, sheer pantyhose, high heels",
     secretary: "(secretary:1.2), tight black pencil skirt, white blouse, unbuttoned blouse, cleavage, black pantyhose, high heels",
@@ -448,7 +448,7 @@
     sheerShirtDress: "(see-through white shirt dress:1.2), sheer fabric, no bra, nipples visible through fabric, panties visible, bare legs",
     wetTshirt: "(wet white t-shirt:1.25), see-through wet fabric, no bra, nipples visible through fabric, denim short shorts, bare legs",
     sheerBodysuit: "(black sheer bodysuit:1.25), see-through, high-leg, thong cut, mesh, bare legs, high heels",
-    latexLingerie: "(red latex lingerie:1.25), shiny latex bra, latex panties, latex garter belt, latex thighhighs, latex gloves",
+    latexLingerie: "(black latex lingerie:1.25), (shiny black latex:1.2), glossy, black latex bra, black latex panties, black latex garter belt, black latex thighhighs, black latex gloves",
     ropeHarness: "(shibari rope lingerie:1.2), decorative red rope harness over body, black lace panties, choker",
     sheerNurse: "(see-through nurse lingerie:1.25), sheer white mini nurse dress, nurse cap, white garter belt, white thighhighs",
     lingerieMaid: "(lingerie maid:1.25), black lace bra, frilled apron, maid headdress, garter belt, thighhighs, lace panties",
@@ -521,15 +521,15 @@
     bridalLingerie: "(bridal lingerie:1.2), white lace bra, white lace panties, wedding veil, white garter belt, white thighhighs",
     shellBikini: "(seashell bikini:1.25), shell bra, tiny string bikini bottom, pearl necklace, wet skin",
     genie: "(genie costume:1.15), jeweled crop top, sheer harem pants, gold jewelry, see-through veil, bare midriff",
-    latexCat: "(latex cat suit:1.2), shiny black latex bodysuit, cat ears, zipper down to navel, cleavage, thigh boots",
+    latexCat: "(latex cat suit:1.2), (shiny black latex:1.2), glossy, shiny black latex bodysuit, cat ears, zipper down to navel, cleavage, thigh boots",
     tapeOnly: "(black tape costume:1.25), electrical tape bikini, x-shaped tape on nipples, tape bottom, nearly nude",
     chainBikini: "(chain bikini:1.25), gold chain bikini, tiny metal triangle top, chain thong, jewelry",
     prisoner: "(sexy prisoner costume:1.15), orange crop top, tiny orange shorts, handcuffs, ankle socks",
-    latexBunny: "(latex bunny suit:1.25), shiny black latex leotard, rabbit ears, bowtie, wrist cuffs, fishnet pantyhose, high heels",
+    latexBunny: "(latex bunny suit:1.25), (shiny black latex:1.2), glossy, shiny black latex leotard, rabbit ears, bowtie, wrist cuffs, fishnet pantyhose, high heels",
     bodyPaint: "(body painting:1.25), painted lingerie pattern on nude skin, body paint, nearly nude",
     bikiniArmor: "(bikini armor:1.25), metal breastplate bikini, armored loincloth, gauntlets, thigh boots",
     poleDancer: "(pole dancer outfit:1.2), glitter micro bikini, clear platform heels, garter belt, body glitter",
-    latexMaid: "(latex maid:1.2), shiny black latex mini dress, white frilled apron, maid headdress, latex thighhighs",
+    latexMaid: "(latex maid:1.2), (shiny black latex:1.2), glossy, shiny black latex mini dress, white frilled apron, maid headdress, black latex thighhighs",
     sheerPolice: "(see-through police lingerie:1.2), sheer black mini dress, police hat, badge, handcuffs, garter belt, black thighhighs",
   };
   const DWEAR = {
@@ -764,6 +764,20 @@
   }
   const wearOf = (ch, key) => (key === "date" && DWEAR[dwearSel] && DWEAR[dwearSel].t ? DWEAR[dwearSel].t : key === "lounge" ? LOUNGE : LINGERIE[key] || (ch.outfits && ch.outfits[key]) || ch.wear);
 
+  // 영상통화 그림은 '침실 침대'로 고정돼 있어 대사가 화장실 · 베란다면 어긋남 → 대사에 처음 나오는 장소로 배경 · 자세를 바꿈 [장소, 배경, 앉은/선 자세, 누운 자세]
+  const VC_PLACE = [
+    [/화장실/, "bathroom, toilet, tiled wall, bathroom mirror, dim light", "sitting on closed toilet lid", "sitting on closed toilet lid, leaning back against wall"],
+    [/샤워|욕실|욕조/, "bathroom, shower room, steam, tiled wall, wet hair", "standing in shower", "sitting on bathroom floor, leaning against tiled wall"],
+    [/베란다|발코니/, "balcony, night, city lights, railing, outdoors", "standing, leaning on railing", "sitting on balcony floor, leaning against wall"],
+    [/거실|소파/, "living room, sofa, tv in background, dim light", "sitting on sofa", "lying on sofa"],
+    [/이불/, "bedroom, under blanket, blanket over shoulders, dark room", "sitting on bed", "lying on bed"],
+  ];
+  function vcPlace(P, ln) {
+    const hit = VC_PLACE.map((p) => [p, String(ln).search(p[0])]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1])[0];
+    if (!hit) return P;
+    const [, bg, sit, lie] = hit[0];
+    return P.replace(/\bsitting on bed\b/g, sit).replace(/\blying on bed\b/g, lie).replace(/\bbedroom\b/, bg);
+  }
   // ---------- 워크플로 (1인 = 화풍 참조 우선, 2인 = Duo) ----------
   function pickWf(duo) {
     const opts = [...document.querySelectorAll("#wfSelect option")].map((o) => o.value).filter((x) => x && x !== "builtin" && !x.includes("@") && !/~fast$|~lightning$|~style/.test(x));
@@ -818,7 +832,7 @@
     } else {
       pos = [QUALITY, o.party > 2 ? partyHead(o) : DUO, s.tags(o), o.ch.body, clothTags(s.cloth, noProps(wear), o), shortBg(o.place.bg), DUO_FX, ""];   // 마지막 빈칸: 뒤에서 splice(len-1)로 넣는 태그 자리
       if (s.neg) neg.push(s.neg);
-      neg.push("male face, man's face, detailed male face, male eyes, male mouth, male head, bearded man, male focus");   // 남성은 얼굴 없이
+      neg.push("male face, man's face, detailed male face, bearded man");   // 남성은 얼굴 없이 — male head · male eyes · male mouth · male focus는 남자를 통째로 지워서(남자 없는 그림 · 여자에게 성기) 뺌
     }
     // 3인 이상: 여성 여러 명이면 다른 그녀들의 외모 · 복장을 BREAK로 나눠 붙임 (데이트 · 만남 장면도 함께)
     if (o.party > 2) {
@@ -902,6 +916,12 @@
     // Anima(Esah)는 기본 미소가 강해 의도한 표정(울음 · 이 악물기 · 풀린 얼굴 …)을 미소로 덮음 → 장면에 미소가 없으면 부정에 미소
     if (animaOn() && !s.date && s.meet == null && !/smil|grin|smirk/.test(P)) neg.push("smile, grin, smirk");
     if (animaOn()) { neg.push("futanari, futa with female, newhalf"); if (/\b(from behind|sex from behind)\b/.test(P)) P = P.split(/,\s*/).filter((t) => !/^\(?looking back( over shoulder)?(:[\d.]+\))?$/.test(t.trim())).join(", "); }   // Anima: 뒤에서 + 뒤돌아보기면 뒷모습 · 돌아본 여자를 따로 그림 (기록 15장)
+    // Anima 스킨십 장면(키스 · 목덜미 · 애무 · 옷 벗기기 · 가슴 · 손): faceless male + 바로 옆에서 하는 행동이 충돌해 남자를 멀리 두거나 · 칸을 나누거나 · 얼굴을 그림
+    //  → 1인칭 시점(보는 사람 = 남자)으로: 얼굴은 화면에 없고 손만 들어와 그녀와 직접 닿음
+    if (animaOn() && s.duo && /^(warm_touch|kiss|neck|caress|undress|chest|nipple|hand)/.test(s.id)) {
+      P = P.split(/,\s*/).filter((t) => !/^\(?(from side|from behind|side view|profile|male face out of frame|faceless male|male hugging woman from behind|man beside her)(:[\d.]+\))?$/.test(t.trim())).join(", ").replace(/\bhis (hands?|fingers?|lips|mouth)\b/g, "pov $1") + ", (pov:1.35), pov hands, first-person view, close-up";
+      neg.push("male face, man's face, man standing, multiple views");
+    }
     // 안에 사정 · 배 불룩: Danbooru의 internal cumshot은 '몸속 단면도(x-ray)' 그림이라 Anima가 그대로 그림 → 태그는 뺐고 부정에도 (두 그림체 모두)
     if (/cum in pussy|creampie|cum overflow|penis deep inside|stomach bulge/.test(P)) neg.push("x-ray, cross-section, internal cumshot, uterus, womb");
     // 뒤에서 하는 구도인데 정면 시선(looking at viewer · eye contact)이 같이 있으면 뒷모습 · 앞모습 여자를 둘 그림 → 정면 시선 뺌
@@ -1763,7 +1783,8 @@
     const out = jobs.map((j, i) => {
       const b = build(j.s, j.o), jc = j.o.ch, cname = String(jc.n).split(" · ")[0];
       const ln = lineOn ? lineOf(j.s.id, jc, j.o) : "";
-      const pos = ln && window.BC_LINE2TAG && !j.s.date && !j.s.solo && j.s.meet == null ? handBudget(BC_LINE2TAG(b.positive, ln)) : b.positive;   // 대사의 행위(손짓 · 표정)를 그림에도 (손 동작이 겹치지 않게 다시 정리)
+      let pos = ln && window.BC_LINE2TAG && !j.s.date && !j.s.solo && j.s.meet == null ? handBudget(BC_LINE2TAG(b.positive, ln)) : b.positive;   // 대사의 행위(손짓 · 표정)를 그림에도 (손 동작이 겹치지 않게 다시 정리)
+      if (/^video/.test(j.s.id) && ln) pos = vcPlace(pos, ln);   // 영상통화: 대사 속 장소(화장실 · 베란다 · 이불 속 …)대로 그림 배경
       return { i: i + 1, seed: SEED, n: j.s.n(j.o), pos, neg: b.negative, duo: b.duo, bust: j.o.bust || "global", line: ln, sid: j.s.id, sp: speechOf(jc), cid: jc.id, cn: cname, of: OUTFITS[j.o.outfit] || j.o.outfit, g: j.g || "", rel: j.o.rel && j.o.rel !== "none" ? j.o.rel : "", situ: j.o.situ && j.o.situ !== "none" ? j.o.situ : "", ng: j.o.ng || 1, nb: j.o.nb || 1, watch: !!j.o.watch, absent: !!j.o.absent, posek: keyOf(POSES, j.o.pose), placek: keyOf(PLACES, j.o.place), fink: keyOf(FINISH, j.o.fin), outk: j.o.outfit, cx: j.o.cx || "", anal: !!j.o.anal, durk: j.o.dur || "", mem: [cname, ...((j.o.extras || []).map((e) => String(e.n).split(" · ")[0]))],
         pc: (() => { const nE = watchOn(j.o) ? j.o.nb - 1 : j.o.nb; return j.o.ng + nE > 2 && !j.s.self && !j.s.solo ? ((j.s.date || j.s.meet != null) ? (j.o.ng > 1 ? [j.o.ng, 0] : null) : [j.o.ng, nE]) : null; })(),
         ph: sel.poses.length > 1 ? (j.pk ? POSES[j.pk].n : j.s.part === "end" ? "마무리" : "") : "" };
