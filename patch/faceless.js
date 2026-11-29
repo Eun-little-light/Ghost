@@ -4,25 +4,27 @@
 //  → 부정의 male face · detailed male face(Danbooru 태그 아님)는 가중치 1.3으로
 //  faceless male이 없으면(남자 얼굴 숨기기를 끈 경우) 아무것도 안 함
 (() => {
-  const W = 1.3;
   const norm = (t) => t.trim().replace(/^BREAK\s+/i, "").replace(/^\(+|\)+$/g, "").replace(/:[\d.]+$/, "").replace(/_/g, " ").toLowerCase();
   const HEAD = /^(\d\+?(boys?|girls?|others?)|multiple (boys|girls)|hetero|group sex|\dpeople)$/;
-  function fix(pos, neg) {
+  // 남자 얼굴이 자꾸 나와서 부정을 세게: male face 1.5 + 같은 뜻 태그들 (Anima는 괄호 가중치를 못 읽어 괄호 없이 — 여러 태그가 세기를 대신)
+  const NEG_FACE = [["male face", 1.5], ["man's face", 1.4], ["male head", 1.3], ["male eyes", 1.3], ["male focus", 1.2]];
+  function fix(pos, neg, plain) {
+    const W = 1.5, wt = (t, w) => (plain ? t : `(${t}:${w})`);
     const segs = String(pos || "").split(",").map((x) => x.trim()).filter(Boolean);
     const i = segs.findIndex((s) => norm(s) === "faceless male");
     if (i < 0) return null;
     const m = segs[i].match(/^(BREAK\s+)/i);
     segs.splice(i, 1, ...(m ? ["BREAK"] : []));                     // BREAK 구획은 유지
     let at = -1; segs.slice(0, 15).forEach((s, k) => { if (HEAD.test(norm(s))) at = k; });   // 앞쪽(15개 안) 인원 태그 중 마지막 것 바로 뒤
-    segs.splice(at + 1, 0, `(faceless male:${W})`);
+    segs.splice(at + 1, 0, wt("faceless male", W));
     const n = String(neg || "").split(",").map((x) => x.trim()).filter(Boolean)
-      .map((t) => (/^(male face|detailed male face)$/.test(norm(t)) && !/:\s*[\d.]+\)\s*$/.test(t) ? `(${norm(t)}:${W})` : t));
-    if (!n.some((t) => norm(t) === "male face")) n.push(`(male face:${W})`);
+      .filter((t) => !NEG_FACE.some(([k]) => norm(t) === k)).map((t) => (norm(t) === "detailed male face" && !plain ? wt("detailed male face", W) : t));
+    n.push(...NEG_FACE.map(([k, w]) => wt(k, w)));
     return { positive: segs.join(", "), negative: n.join(", ") };
   }
   const _api = api;
   api = (url, opt) => {
-    if (url === "/api/generate" && opt && opt.json) { const r = fix(opt.json.positive, opt.json.negative); if (r) opt = { ...opt, json: { ...opt.json, ...r } }; }
+    if (url === "/api/generate" && opt && opt.json) { const r = fix(opt.json.positive, opt.json.negative, /^Claude_Anima/.test(String(opt.json.workflow || ""))); if (r) opt = { ...opt, json: { ...opt.json, ...r } }; }
     return _api(url, opt);
   };
   window.BC_FACELESS = { fix };

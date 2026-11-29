@@ -1936,7 +1936,7 @@
       const im = d.images && d.images[0];
       if (!im) { setSlot(s, "err", "이미지 없음"); return; }
       if (s.t0) { const dt = (Date.now() - s.t0) / 1000; if (dt > 1 && dt < 600) { secs = Math.round((secs * 0.7 + dt * 0.3) * 10) / 10; ls.set("secs", secs); } }
-      if (s.rec && maxTries(s.rec) && (s.rec.tries || 0) < maxTries(s.rec) && !s.checked) { s.checked = 1; checkCount(s, im); return; }
+      if (s.rec && maxTries(s.rec) && (s.rec.tries || 0) < maxTries(s.rec) && !s.checked) { s.checked = 1; showImg(s, im); checkCount(s, im); return; }   // 인원 확인하는 동안에도 그림은 먼저 보여 줌 (틀리면 다시 그린 그림으로 바뀜)
       if (s.rec) { s.rec.img = im; saveRun(); }
       setSlot(s, "done", "완료", 1);
       showImg(s, im);
