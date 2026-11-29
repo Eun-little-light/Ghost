@@ -870,7 +870,7 @@
         excited: ["(excited:1.1), sparkling eyes, happy, wide smile, blush", "happy, smile, sparkling eyes, blush"],
         playful: ["(teasing smile:1.15), smug, wink, tongue out", "(teasing smile:1.05), smug"],
         aloof: ["(pout:1.1), tsundere, looking away, annoyed, blush", "(pout:1.05), looking away, blush"],
-        clingy: ["(clingy:1.1), puppy eyes, pleading eyes, hugging, nuzzling", "(clingy:1.05), hugging, pleading eyes"],
+        clingy: ["(clingy:1.1), puppy eyes, pleading eyes, head tilt", "(clingy:1.05), pleading eyes"],   // hugging · nuzzling은 안을 사람을 하나 더 그리게 해서 뺌
         bold: ["(confident:1.1), smirk, seductive smile, looking at viewer, half-closed eyes", "(confident:1.05), seductive smile, looking at viewer"] }[emSel];
       if (EM_IMG && !s.solo && !/^(climax|video|datetoy|dt_)/.test(s.id)) pos.push(/^(pose|deny)/.test(s.id) ? EM_IMG[1] : EM_IMG[0]); }
     { const lie = o.place && o.place.lie && !(o.pose && o.pose.stand);   // 몸의 반응 (눈 · 다리 · 발가락 · 홍조) — 단계가 오를수록 세게

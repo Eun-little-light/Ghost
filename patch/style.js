@@ -122,6 +122,8 @@
         j.workflow = await animaWf(j.workflow, S);
         // Anima 텍스트 인코더(Qwen3)는 SDXL식 (태그:1.3) 가중치를 글자 그대로 읽어 엉뚱하게 그림 → 괄호를 벗김
         if (j.workflow === ANIMA.name) for (const f of ["positive", "negative"]) j[f] = String(j[f] || "").replace(/\(([^():]+):\s*[\d.]+\)/g, "$1");
+        // Anima는 가로 그림에서 같은 여자를 둘 그리는 일이 두 배 잦음(기록 154장: 가로 15% · 세로 8%) → 세로로
+        if (j.workflow === ANIMA.name && j.params && j.params.width > j.params.height) j.params = { ...j.params, width: j.params.height, height: j.params.width };
       }
       else if (j.workflow && j.workflow !== "builtin" && !/~style/.test(j.workflow)) j.workflow = await wf(j.workflow, cur);
       opt = { ...opt, json: j };
