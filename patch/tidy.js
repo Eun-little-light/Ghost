@@ -17,7 +17,7 @@
     return s.replace(/_/g, " ").toLowerCase().trim(); };
   const weightOf = (t) => { const m = t.trim().match(/^\((.+):\s*([\d.]+)\)$/); return m ? parseFloat(m[2]) : 1; };
   const bare = (t) => { const m = t.trim().match(/^\((.+):\s*([\d.]+)\)$/); return m ? m[1].trim() : t.trim(); };
-  const HEAD = /^(\d\+?(boys?|girls?|others?)|multiple (boys|girls|others)|hetero|yuri|yaoi|group sex|solo|solo focus|\dpeople|faceless male|faceless female)$/;
+  const HEAD = /^(@\S.*|\d\+?(boys?|girls?|others?)|multiple (boys|girls|others)|hetero|yuri|yaoi|group sex|solo|solo focus|\dpeople|faceless male|faceless female)$/;
   const QUALITY = new Set(["masterpiece", "best quality", "high quality", "amazing quality", "very aesthetic", "aesthetic", "absurdres", "highres", "ultra detailed", "very awa", "newest", "great quality", "good quality", "normal quality", "detailed", "8k", "4k"]);
   // 더 강한(구체적인) 태그가 있으면 지울 태그
   const SUP = { "sweat": ["heavy sweat", "sweating profusely"], "nude": ["completely nude"], "blush": ["full-face blush", "heavy blush"], "long hair": ["very long hair", "absurdly long hair"],

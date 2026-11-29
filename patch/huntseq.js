@@ -900,6 +900,8 @@
     if (o.anal && s.part === "pose") P = P.replace(/\(vaginal sex:1\.2\)/g, "(anal sex:1.3), anal").replace(/penis in pussy/g, "penis in anus").replace(/pussy focus/g, "ass focus").replace(/\(cum in pussy:1\.4\)/g, "(cum in ass:1.3)").replace(/cum in pussy/g, "cum in ass").replace(/\(penis on pussy:1\.25\)/g, "(penis on anus:1.2)").replace(/imminent vaginal/g, "imminent anal");
     if (!s.date && s.meet == null && o.place && !/\bbed\b/.test(o.place.bg)) P = P.replace(/lying on bed/g, "lying down").replace(/sitting on (the )?bed( edge)?/g, "sitting").replace(/gripping sheets/g, "clenched hands"); if (!s.date && s.meet == null && o.place && !/\bbed\b/.test(o.place.bg)) P = P.split(/,\s*/).filter((x) => !/\b(bed|bedroom|bedsheet|bed sheets)\b/.test(x)).join(", ");   // 침대 없는 장소에서 침대 태그 빼기
     if (linger && garment(LINGERIE[o.outfit]).top === "linger" && !s.date && !s.solo && s.meet == null) P = P.replace(/fully clothed/g, "wearing only lingerie").replace(/, crotch hole/g, "").replace(/pantyhose/g, "thighhighs");
+    // 바디슈트 · 레오타드 · 캣슈트는 원피스로 분류되지만, 장면 태그의 'dress'가 남으면 원피스 입은 둘째 여자가 그려짐 → 그 옷 이름으로
+    { const wr = String(stageWear(s.id, o.ch, o) || ""); if (/bodysuit|leotard|catsuit|cat suit/.test(wr) && !/\bdress\b/.test(wr)) P = P.replace(/\bdress(es)?\b/g, "bodysuit"); }
     P = handBudget(P);
     if (/\bphone\b|cellphone/.test(P)) { P = P.replace(/\bcellphone\b/g, "smartphone").replace(/holding phone\b/g, "holding smartphone") + ", (smartphone:1.15), modern smartphone"; neg.push("flip phone, feature phone, old cellphone, landline phone, rotary phone, telephone receiver, payphone"); }   // 휴대폰은 스마트폰으로 (옛날 전화기 안 나오게)
     if (s.duo) neg.push("dark-skinned male, dark skin male");   // 프롬프트에 없는데 자주 나옴
@@ -1882,7 +1884,7 @@
   // 인원수 자동 확인: 다인원 장면은 태거로 여성 · 남성 수를 세어 틀리면 다시 그림
   let countFix = false;   // 인원수 자동 확인은 뺌 (태거 연산 때문에 생성이 느려짐) — 다인 장면도 바로 완료
   // 다시 그릴 횟수: 다인 인원 확인(켰을 때) 3번 / 작가 그림체 + 여성 한 명 장면은 1번 (만화 원고 LoRA가 둘째 여자 · 컷 나눔을 약 8% 그림)
-  const maxTries = (r) => (r.pc && countFix ? 3 : window.BC_STYLE && BC_STYLE.get() && !(r.pc && r.pc[0] > 1) ? 1 : 0);
+  const maxTries = (r) => (r.pc && countFix ? 3 : window.BC_STYLE && BC_STYLE.get() && !(r.pc && r.pc[0] > 1) ? (BC_STYLE.STYLES[BC_STYLE.get()] || {}).anima ? 3 : 1 : 0);   // Anima는 둘째 여자가 더 잦아 3번까지
   async function checkCount(s, im) {
     const r = s.rec;
     setSlot(s, "run", "인원 확인 중", 0.98);

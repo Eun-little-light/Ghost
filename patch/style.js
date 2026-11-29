@@ -118,7 +118,11 @@
     if (S && S.tag && url === "/api/generate" && opt && opt.json) {
       const j = { ...opt.json };
       if (!String(j.positive || "").includes(S.tag)) j.positive = prefix() + ", " + (j.positive || "");
-      if (S.anima) j.workflow = await animaWf(j.workflow, S);
+      if (S.anima) {
+        j.workflow = await animaWf(j.workflow, S);
+        // Anima 텍스트 인코더(Qwen3)는 SDXL식 (태그:1.3) 가중치를 글자 그대로 읽어 엉뚱하게 그림 → 괄호를 벗김
+        if (j.workflow === ANIMA.name) for (const f of ["positive", "negative"]) j[f] = String(j[f] || "").replace(/\(([^():]+):\s*[\d.]+\)/g, "$1");
+      }
       else if (j.workflow && j.workflow !== "builtin" && !/~style/.test(j.workflow)) j.workflow = await wf(j.workflow, cur);
       opt = { ...opt, json: j };
     }
