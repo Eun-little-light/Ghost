@@ -67,7 +67,7 @@ static class Config {
   for ($i = 0; $i -lt $sizes.Count; $i++) { $z = $sizes[$i]; $bw.Write([byte]($(if ($z -ge 256) { 0 } else { $z }))); $bw.Write([byte]($(if ($z -ge 256) { 0 } else { $z }))); $bw.Write([byte]0); $bw.Write([byte]0); $bw.Write([uint16]1); $bw.Write([uint16]32); $bw.Write([uint32]$pngs[$i].Length); $bw.Write([uint32]$off); $off += $pngs[$i].Length }
   foreach ($p in $pngs) { $bw.Write($p) }; $bw.Flush(); [IO.File]::WriteAllBytes("$tmp\app.ico", $ico.ToArray())
   # 컴파일
-  $refs = @("System.dll", "System.Core.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "$lib\Microsoft.Web.WebView2.Core.dll", "$lib\Microsoft.Web.WebView2.WinForms.dll") | % { "/reference:$_" }
+  $refs = @("System.dll", "System.Core.dll", "Microsoft.VisualBasic.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "$lib\Microsoft.Web.WebView2.Core.dll", "$lib\Microsoft.Web.WebView2.WinForms.dll") | % { "/reference:$_" }
   $res = @("Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll") | % { "/resource:$lib\$_,$_" }
   if ($Engine) { $res += "/resource:$Engine,engine.exe" }
   $outTmp = "$tmp\out.exe"

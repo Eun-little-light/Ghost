@@ -10,7 +10,8 @@
     rata_bw: { n: "ratatatat74 · 흑백 원고", tag: "ratatatat74", extra: "(monochrome:1.2), greyscale, manga, sketch, thick lineart, screentone, hatching", ref: "rata_bw1.png", w: 0.7, lora: "Ratat_Ill.safetensors", lw: 0.8 },
     rata_color: { n: "ratatatat74 · 컬러", tag: "ratatatat74", extra: "flat color, cel shading, sketch lines, simple shading, muted colors", ref: "rata_color.png", w: 0.7, lora: "Ratat_Ill.safetensors", lw: 0.8 },
     // Anima 계열(SDXL 아님): 모델 · 텍스트 인코더 · VAE가 따로라 고른 워크플로 대신 아래 ANIMA 워크플로로 생성
-    esah: { n: "Esah · Anima (부드러운 역광 · 파스텔)", anima: 1, tag: "@Esah", extra: "pastel colors, soft colors, soft lighting", lora: "Esah_v01.safetensors", lw: 1 },
+    // 눈: Esah 기본 눈이 작아 감정이 덜 보임 → 같은 시드 비교에서 large · big · detailed · sparkling eyes가 그림체를 지키며 눈을 키움
+    esah: { n: "Esah · Anima (부드러운 역광 · 파스텔)", anima: 1, tag: "@Esah", extra: "large eyes, big eyes, detailed eyes, sparkling eyes, pastel colors, soft colors, soft lighting", lora: "Esah_v01.safetensors", lw: 1 },
   };
   // 같은 시드 비교: anima turbo v1.1 · 12 steps · euler_ancestral/simple · Esah 1.0이 참고 그림에 가장 가까움
   //  CFG 2.0: 시퀀스 15장 비교에서 표정 · 반응 태그 평균 5.2 → 6.1개 (그림체 유지 · Esah를 0.8로 낮추면 그림체도 흐리고 둘째 여자 4/15)

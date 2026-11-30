@@ -753,4 +753,17 @@
   setInterval(() => { const n = (state.history || []).length; if (n !== lastN) { lastN = n; const gt = document.querySelector("#tab-gallery"); if (gt && gt.classList.contains("active")) renderGallery(); else bar(); } }, 3000);
   window.BC_GAL = { hidden, isNew, listOf, get seenAt() { return seenAt; } };
   bar();
+  // 기록을 지우면 ComfyUI 출력 원본도 휴지통으로 — 전용 창(WebView2)에서만, 창 프로그램이 출력 폴더 안의 그림만 지움
+  const _api = api;
+  api = async (url, opt) => {
+    const m = typeof url === "string" && opt && opt.method === "DELETE" && url.match(/^\/api\/history\?id=([^&]+)/);
+    if (m && window.chrome && chrome.webview) {
+      try {
+        const id = decodeURIComponent(m[1]), h = (state.history || []).find((x) => x.id === id);
+        const fs = ((h && h.images) || []).filter((im) => im && im.type === "output" && im.filename).map((im) => (im.subfolder ? im.subfolder + "/" : "") + im.filename);
+        if (fs.length) chrome.webview.postMessage("delOut\n" + fs.join("\n"));
+      } catch {}
+    }
+    return _api(url, opt);
+  };
 })();

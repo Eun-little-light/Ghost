@@ -184,6 +184,8 @@ class ShellForm : Form
             // 새 창 링크(다운로드 · 바뀐 점 · 견본 크게 보기 등)는 기본 브라우저로
             cw.NewWindowRequested += (s, e) => { e.Handled = true; Open(e.Uri); };
             web.KeyDown += (s, e) => { if (e.KeyCode == Keys.F5) cw.Reload(); if (e.KeyCode == Keys.F11) ToggleFull(); };
+            // 앱에서 기록을 지우면 ComfyUI 출력 원본도 휴지통으로 — 메시지 "delOut\n하위폴더/파일\n…" (출력 폴더 안의 그림만)
+            cw.WebMessageReceived += (s, e) => { string m = null; try { m = e.TryGetWebMessageAsString(); } catch { } if (m != null && m.StartsWith("delOut\n")) Task.Run(() => DeleteOutputs(m)); };
             // 화면이 뜨면 그 배경색을 읽어 제목 표시줄도 같은 색으로
             cw.NavigationCompleted += async (s, e) =>
             {
@@ -272,6 +274,40 @@ class ShellForm : Form
             return exe;
         }
         catch (Exception ex) { Log("엔진 준비 실패: " + ex); return null; }
+    }
+    // ComfyUI 출력 폴더: ComfyUI가 알려 주는 실행 인자(--output-directory)에서만 — 페이지가 보낸 경로는 믿지 않음
+    static string outDir;
+    string OutputDir()
+    {
+        if (outDir != null) return outDir;
+        try
+        {
+            var req = (HttpWebRequest)WebRequest.Create(Url + "comfy/system_stats"); req.Timeout = 3000; req.Proxy = null;
+            string js; using (var r = req.GetResponse()) using (var sr = new StreamReader(r.GetResponseStream())) js = sr.ReadToEnd();
+            var m = Regex.Match(js, "\"--output-directory\"\\s*,\\s*\"((?:[^\"\\\\]|\\\\.)+)\"");
+            if (m.Success) { var d = Regex.Unescape(m.Groups[1].Value); if (Directory.Exists(d)) outDir = Path.GetFullPath(d).TrimEnd('\\'); }
+        }
+        catch (Exception ex) { Log("출력 폴더 확인 실패: " + ex.Message); }
+        return outDir;
+    }
+    void DeleteOutputs(string msg)
+    {
+        var dir = OutputDir(); if (dir == null) { Log("원본 삭제 건너뜀 — 출력 폴더를 모름"); return; }
+        int n = 0;
+        foreach (var rel in msg.Split('\n').Skip(1))
+        {
+            try
+            {
+                if (rel.Length == 0 || rel.Contains("..") || rel.Contains(":") || rel.StartsWith("/") || rel.StartsWith("\\")) continue;
+                if (!Regex.IsMatch(rel, @"\.(png|jpe?g|webp)$", RegexOptions.IgnoreCase)) continue;
+                var full = Path.GetFullPath(Path.Combine(dir, rel.Replace('/', '\\')));
+                if (!full.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase) || !File.Exists(full)) continue;
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(full, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+                n++;
+            }
+            catch (Exception ex) { Log("원본 삭제 실패 " + rel + ": " + ex.Message); }
+        }
+        if (n > 0) Log("원본 " + n + "장 휴지통으로");
     }
     static async Task<bool> Ok(string url)
     {

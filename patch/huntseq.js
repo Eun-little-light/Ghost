@@ -14,6 +14,7 @@
   const QUALITY = "masterpiece, best quality, amazing quality, very aesthetic, absurdres, anime coloring";
   const NEG_BASE = "realistic, photorealistic, 3d, real life, photo, semi-realistic, bad quality, worst quality, worst detail, lowres, sketch, censor, censored, mosaic censoring, bar censor, bad anatomy, bad hands, extra fingers, missing fingers, text, watermark, signature, logo, blurry, jpeg artifacts, child, loli, shota";
   const NEG_PRE = "sex, penis, nude, nipples, pussy, cum, orgasm";   // 만남·키스 단계: 아직 아님
+  const EYE_SHAPE = { hunt: "almond eyes, eyeliner, eyeshadow, long eyelashes", ghost: "round eyes, long eyelashes", hunt_harin: "round eyes, long eyelashes", hunt_eunbi: "almond eyes, red eyeliner, eyeshadow, long eyelashes" };
   // Anima 그림체인지: 누운 이라마치오(침대 끝에 머리)를 정상위로 그려서 무릎 꿇은 구도로 바꿀 때 씀 (그림 · 대사 둘 다)
   const animaOn = () => !!(window.BC_STYLE && (BC_STYLE.STYLES[BC_STYLE.get()] || {}).anima);
   const NEG_ORAL = "(vaginal sex:1.4), (penis in pussy:1.4), (vaginal penetration:1.35), (sex:1.2), missionary, cowgirl position, doggystyle, spread pussy";   // 입으로 하는 장면에 질 삽입 그림이 섞이지 않게
@@ -779,9 +780,6 @@
   // Anima 스킨십 장면은 1인칭(보는 사람 = 남자) — 원래 구도(그가 옆 · 뒤에서 …)를 1인칭 구도로 통째로 바꿈. 절정 장면(_fin)도 같은 객체의 tags를 불러서 따라옴
   { const lieOr = (o, a, b) => (o.place && o.place.lie ? a : b);
     const POV = {
-      warm_touch: () => "(pov:1.3), pov hands, (pov hand on her thigh:1.15), her face close to viewer, about to kiss, looking at viewer, half-closed eyes, blush, nervous, holding breath, upper body",
-      kiss: (o) => `(pov:1.3), (incoming kiss:1.3), (face close-up:1.2), her eyes closed, puckered lips, leaning toward viewer, pov hands on her cheeks, ${lieOr(o, "lying on back, from above", "back against wall, from front")}, blush, fully clothed`,
-      neck: () => "(pov:1.3), (extreme close-up:1.15), her neck, (her head tilted to the side:1.2), exposed neck, ear, pov hand on her shoulder, her eyes closed, shivering, her cheeks flushed, heavy breathing, fully clothed",
       caress: (o) => `(pov:1.3), (${({ skirt: "pov hand under her skirt", dress: "pov hand under her dress", pants: "pov hand on her crotch over pants", shorts: "pov hand inside her shorts", linger: "pov hand inside her lace panties" })[garment(wearOf(o.ch, o.outfit)).bot] || "pov hand between her legs"}:1.2), groping over clothes, pov hand on her thigh, ${lieOr(o, "lying on bed, from above", "back against wall, from front")}, looking at viewer, squirming, upper body`,
       chest: (o) => `(pov:1.3), (pov hands grabbing her breasts:1.25), breast grab, groping, ${lieOr(o, "lying on back, from above", "back against wall, from front")}, looking at viewer, her cheeks flushed, heavy breathing, upper body`,
       nipple: (o) => `(pov:1.3), (pov hands pinching her nipples:1.25), nipple tweak, breast focus, ${lieOr(o, "lying on back, from above", "back against wall, from front")}, looking at viewer, her cheeks flushed, heavy breathing, close-up`,
@@ -943,13 +941,17 @@
     if (animaOn()) { neg.push("futanari, futa with female, newhalf"); if (/\b(from behind|sex from behind)\b/.test(P)) P = P.split(/,\s*/).filter((t) => !/^\(?looking back( over shoulder)?(:[\d.]+\))?$/.test(t.trim())).join(", "); }   // Anima: 뒤에서 + 뒤돌아보기면 뒷모습 · 돌아본 여자를 따로 그림 (기록 15장)
     // Anima 스킨십 장면(키스 · 목덜미 · 애무 · 옷 벗기기 · 가슴 · 손): faceless male + 바로 옆에서 하는 행동이 충돌해 남자를 멀리 두거나 · 칸을 나누거나 · 얼굴을 그림
     //  → 1인칭 시점(보는 사람 = 남자)으로: 얼굴은 화면에 없고 손만 들어와 그녀와 직접 닿음
-    if (animaOn() && s.duo && /^(warm_touch|kiss|neck|caress|undress|chest|nipple|hand)/.test(s.id)) {
+    if (animaOn() && s.duo && /^(caress|undress|chest|nipple|hand)/.test(s.id)) {   // 손으로 하는 장면만 1인칭 (얼굴을 맞대는 스킨십 시작 · 키스 · 목덜미는 1인칭이면 얼굴만 꽉 차서 어색 → 아래 그녀 초점 구도)
       P = P.split(/,\s*/).filter((t) => !/^\(?(from side|from behind|side view|profile|face-to-face|male face out of frame|faceless male|male hugging woman from behind|man beside her)(:[\d.]+\))?$/.test(t.trim())).join(", ").replace(/\bhis (hands?|fingers?|lips|mouth)\b/g, "pov $1") + ", (pov:1.35), pov hands, first-person view";
       neg.push("male face, man's face, man standing, multiple views");
     }
     // Anima 행위 장면: 그녀에게 초점 · 남자는 화면 가장자리에 몸 일부만(얼굴은 화면 밖) — 참고 구도(solo focus · out of frame · 가까운 프레이밍)
-    if (animaOn() && s.duo && /^(oral|irrumatio|handjob|paizuri|footjob|thighjob|sixtynine|grind|ready|pose|deny|climax|finish|after|clean|size_)/.test(s.id))
+    if (animaOn() && s.duo && /^(warm_touch|kiss|neck|oral|irrumatio|handjob|paizuri|footjob|thighjob|sixtynine|grind|ready|pose|deny|climax|finish|after|clean|size_)/.test(s.id))
       P = P.split(/,\s*/).filter((t) => !/^\(?(male face out of frame|full body)(:[\d.]+\))?$/.test(t.trim())).join(", ") + ", (solo focus:1.2), (out of frame:1.1), male body partially visible, close framing";
+    // Anima(Esah)는 눈매가 캐릭터마다 같아짐 → 기존 그림체(SDXL)로 그린 얼굴에서 본 눈매를 캐릭터별로 (Hunt: 아몬드형 · 아이라인, 기존 캐릭터: 크고 둥근 눈)
+    if (animaOn() && o.ch) P += ", " + (EYE_SHAPE[o.ch.id] || (/^hunt_/.test(o.ch.id) ? EYE_SHAPE.hunt : EYE_SHAPE.ghost));
+    // 얼굴을 맞대는 장면: Esah의 부드러운 그림체 + 얼굴 숨김이면 남자를 여자로 그림(키스가 여자 둘) · 목덜미는 남자 얼굴이 옆에 보임 → 남자 몸 특징 · 얼굴을 파묻은 자세
+    if (animaOn() && s.duo && /^(warm_touch|kiss|neck)/.test(s.id)) { P += ", (short hair male:1.2), broad shoulders, muscular male"; neg.push("2girls, yuri, female pair"); if (/^neck/.test(s.id)) P += ", (his face buried in her neck:1.25), his face hidden in her hair"; }
     // 애널을 고르지 않은 삽입 장면: 뒤에서 · 엉덩이 클로즈업이면 애널로 그리는 일이 있어 부정에
     if (!o.anal && /\b(vaginal sex|penis in pussy|sex from behind)\b/.test(P)) neg.push("anal, anal sex, penis in anus, anal penetration");
     // 안에 사정 · 배 불룩: Danbooru의 internal cumshot은 '몸속 단면도(x-ray)' 그림이라 Anima가 그대로 그림 → 태그는 뺐고 부정에도 (두 그림체 모두)
