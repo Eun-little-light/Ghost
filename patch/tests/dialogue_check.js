@@ -101,12 +101,18 @@ for (let i = 0; i < 30; i++) {   // 무작위가 섞여서 여러 번
   check('1남인데 남자들 · 두 남자', !/남자들|두 남자/.test(one1) && /당신의 손/.test(one1));
   check('스와핑인데 남자들', !/남자들|두 남자/.test(BC_POST('[목덜미]남자들의 손이 동시에 그녀의 옷 속으로 파고든다.', 'neck', { ...LOVE, nb: 2, situ: 'swap' }, { si: 0, lw: 'crude' })));
   check('데이트 주변 남자들까지 바뀜', /남자들이/.test(BC_POST('[데이트]옆자리 남자들이 힐끔 본다.', 'dt_low', { ...LOVE, nb: 1 }, { si: 0, lw: 'crude' })));
+  // 그녀가 앵기며 꼬드김: 매달리는 서술 · 반말 캐릭터는 조르는 말도 반말 · 입으로 장면엔 말 없음
+  const lu = BC_POST('[키스]그녀가 웃는다.', 'kiss', LOVE, { si: 2, lw: 'crude', lu: true });
+  check('꼬드김: 매달리는 서술 없음', /그녀가 [^\n]*(팔짱|무릎 위로|귓가|가슴팍|셔츠 깃|손가락에)/.test(lu));
+  check('꼬드김: 반말 캐릭터에 존댓말', !/"[^"]*요[.?!…]*"/.test(lu.split('\n').filter((l) => /^"/.test(l)).join('\n')));
+  check('꼬드김: 입으로 장면에 조르는 말', !/(가기 싫|만져 줘|저만 봐|다 받아)/.test(BC_POST('[입으로]그녀가 머금는다.', 'oral', LOVE, { si: 0, lw: 'crude', lu: true })));
   check('애무에 여운 반응', !/마른 눈물 자국|식어 가는 땀|아직도 간헐적으로/.test(run('caress', '[애무]그녀가 웃는다.', LOVE)));
 }
 if (ntoriHits < 7) fails.push(`네토리 데이트에 상황 말이 드묾 (${ntoriHits}/10)`);
 if (dateHits < 7) fails.push(`네토라레 데이트에 상황 말이 드묾 (${dateHits}/10)`);
 if (window.BC_GEN2 && BC_GEN2.lv) { const h = BC_GEN2.lv('나 이제 정액받이니까요♡ 정액받이예요♡ 좋아요~', 2); if (/요/.test(h)) fails.push('반말 변환 (♡ · ~ 끝): ' + h); }
 if (window.BC_GEN2 && BC_GEN2.lv) { const c =BC_GEN2.lv('당신이 보라고 하면… 당신을 좋아해요. 당신은 몰라요', 2); if (!/네가 보라고/.test(c) || /너이|너을|너은/.test(c)) fails.push('반말 변환: ' + c); }
+{ const p = BC_POLITE('여기 호텔인데… 나 원래 이렇지 않은데. 소리 내 줘요, 도망 못 가게'); if (p !== '여기 호텔인데요… 저 원래 이렇지 않은데요. 소리 내 줘요, 도망 못 가게요' || BC_POLITE('(고개를 젓는다)') !== '(고개를 젓는다)') fails.push('존댓말 정리: ' + p); }
 // 모든 패치 모듈 문법 (하나라도 깨지면 묶인 app.js 전체가 안 뜸 — 한 줄 블록 안 // 주석 같은 실수)
 for (const f of fs.readdirSync(path.join(__dirname, '..')).filter((x) => x.endsWith('.js'))) { try { new Function(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')); } catch (e) { fails.push(`문법 오류 ${f}: ${e.message}`); } }
 const uniq = [...new Set(fails)];

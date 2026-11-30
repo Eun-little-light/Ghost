@@ -924,6 +924,8 @@
       // 미약(합의): 풀린 눈 · 하트 눈 · 진한 홍조 · 땀 · 떨림 — 몸이 튕기는 반응은 관계 단계에서 더 세게
       if (apSel === "on" && !s.solo && !s.date && s.meet == null && /^(kiss|undress|neck|caress|chest|nipple|hand|toy|cunni|analtoy|oral|irrumatio|handjob|paizuri|footjob|thighjob|sixtynine|grind|ready|pose|deny|climax|finish|after)/.test(s.id))
         pos.push(/^(pose|deny|climax|finish)|_fin$/.test(s.id) ? "(aphrodisiac:1.1), (heart-shaped pupils:1.25), (glazed eyes:1.2), (full-face blush:1.35), (sweaty:1.25), steaming body, (arched back:1.3), (body twitching:1.25), (trembling legs:1.4), (toes curling:1.3), drooling, heavy breathing" : "(aphrodisiac:1.1), (heart-shaped pupils:1.15), (glazed eyes:1.2), (full-face blush:1.3), (sweaty:1.15), heavy breathing, (trembling:1.2), (body twitching:1.1), needy expression"); }
+    // 그녀가 앵기며 꼬드김: 도입은 매달리는 자세 · 유혹하는 눈, 이후엔 유혹하는 표정 (껴안기 hugging은 Anima에서 여자 둘이 되어 안 씀)
+    if (luSel === "on" && s.duo && !s.date && s.meet == null) { const LT = /^warm_/.test(s.id) ? "(clinging:1.2), (arm hug:1.15), leaning on shoulder, seductive smile, bedroom eyes, looking up, flirting" : /^(kiss|neck|caress|undress|act_)/.test(s.id) ? "seductive smile, bedroom eyes, flirting, (guiding hand:1.1)" : /^(chest|nipple|hand|toy|ready|pose|deny|climax)/.test(s.id) ? "seductive smile, bedroom eyes" : /^after/.test(s.id) ? "(clinging:1.15), head on chest, seductive smile" : ""; if (LT) pos.push(LT); }
     { const LW_IMG = {
         crude: { sex: "(lewd face:1.1), heavy breathing, saliva, sweat, open mouth", fore: "(lewd face:1.05), saliva, heavy breathing", after: "dazed, heavy breathing, sweat" },
         extreme: { sex: "(ahegao:1.15), (tongue out:1.1), drooling, saliva trail, (heart-shaped pupils:1.1), rolling eyes, sweaty, (fucked silly:1.1)", fore: "(lewd face:1.15), drooling, tongue out, (heart-shaped pupils:1.05)", after: "(fucked silly:1.05), dazed, drooling, sweaty, messy hair" } }[lewdSel];
@@ -1038,7 +1040,7 @@
   let multi = ls.get("multi", false), undress = ls.get("undress", true);
   let video = ls.get("video", false);
   let on = ls.get("on", {});
-  let sameSeed = ls.get("sameSeed", true), lineOn = ls.get("lineOn", true), speechSel = ls.get("speech", "auto"), mspeechSel = ls.get("mspeech", "casual"), dwearSel = ls.get("dwear", "char"), crSel = ls.get("callreact", "calm"), leadSel = ls.get("leadin", "mutual"), obsSel = ls.get("obsess", "none"), lewdSel = ls.get("lewd", "crude"), attSel = ls.get("attitude", "none"), emSel = ls.get("emotion", "none"), apSel = ls.get("aphro", "none"), sdSel = ls.get("seduce", "none"), arSel = ls.get("arousal", "normal"), cycleSel = ls.get("cycle", "none"), sizeSel = ls.get("psize", "normal"), narrOn = ls.get("narrOn", true);
+  let sameSeed = ls.get("sameSeed", true), lineOn = ls.get("lineOn", true), speechSel = ls.get("speech", "auto"), mspeechSel = ls.get("mspeech", "casual"), dwearSel = ls.get("dwear", "char"), crSel = ls.get("callreact", "calm"), leadSel = ls.get("leadin", "mutual"), obsSel = ls.get("obsess", "none"), lewdSel = ls.get("lewd", "crude"), attSel = ls.get("attitude", "none"), emSel = ls.get("emotion", "none"), apSel = ls.get("aphro", "none"), luSel = ls.get("lure", "none"), sdSel = ls.get("seduce", "none"), arSel = ls.get("arousal", "normal"), cycleSel = ls.get("cycle", "none"), sizeSel = ls.get("psize", "normal"), narrOn = ls.get("narrOn", true);
   // 대사 형식: Hunt 방식([장소] · 서술 · "말") / Wayward 방식([단계]서술 "소리" … "말" 『속마음』 — huntway.js)
   const FMTS = { hunt: "Hunt 방식", wayward: "Wayward 방식" };
   let fmtSel = FMTS[ls.get("fmt", "hunt")] ? ls.get("fmt", "hunt") : "hunt";
@@ -1377,7 +1379,7 @@
       if (others >= 2) t = String(t).replace(/이이가/g, "이분들이").replace(/이이는/g, "이분들은").replace(/이이를/g, "이분들을").replace(/이이(?!들)/g, "이분들");
       else if (callJagi) t = String(t).split('"').map((seg, i) => (i % 2 ? seg.replace(/이분(?!들)|이이/g, "자기") : seg)).join('"');
     }
-    if (window.BC_POST) { try { t = BC_POST(t, sid, o, { near: nearOf(o), si: { polite: 0, formal: 1, casual: 2 }[speechOf(ch)] || 0, ms: mspeechSel, cr: crSel, ob: obsSel, lw: lewdSel, ar: arSel, at: attSel, em: emSel, ap: apSel === "on", kneel: animaOn() && /^irrumatio/.test(sid), sd: sdSel, wear: o && ch ? stageWear(sid, ch, o) : "", on: ({ work: "업무복", lounge: "실내복", officeDate: "출근 옷" }[o && o.outfit] || OUTFITS[o && o.outfit] || ""), pn: (o && o.place && o.place.n) || "" }) || t; } catch {} }
+    if (window.BC_POST) { try { t = BC_POST(t, sid, o, { near: nearOf(o), si: { polite: 0, formal: 1, casual: 2 }[speechOf(ch)] || 0, ms: mspeechSel, cr: crSel, ob: obsSel, lw: lewdSel, ar: arSel, at: attSel, em: emSel, ap: apSel === "on", lu: luSel === "on", kneel: animaOn() && /^irrumatio/.test(sid), sd: sdSel, wear: o && ch ? stageWear(sid, ch, o) : "", on: ({ work: "업무복", lounge: "실내복", officeDate: "출근 옷" }[o && o.outfit] || OUTFITS[o && o.outfit] || ""), pn: (o && o.place && o.place.n) || "" }) || t; } catch {} }
     // 상대 남자가 둘 이상 함께 있는 장면: 그녀가 한 명처럼 부르는 '자기' → '두 사람 · 세 사람' (영상통화 · 데이트 · 작별처럼 한 명과 있는 장면은 그대로)
     if (othersN >= 2 && t && !/^(video|meet|warm_|datetoy|dt_|ntrcall|ntrphoto|bye|change|self)/.test(sid)) {
       const N = ["두 사람", "세 사람", "네 사람"][othersN - 2] || "네 사람";
@@ -1564,6 +1566,7 @@
       <div style="margin-top:6px"><small class="muted">그가 꼬드기는 방식 — 네토라레 · 네토리 · 바람 · 불륜 · 홧김에서, 상대 남자가 파고들고 그녀가 단계마다 조금씩 넘어감</small>${seg("hsSeduce", Object.fromEntries(Object.entries(SEDUCE).map(([k, v]) => [k, v.replace("{W}", "남편 · 남자친구")])), sdSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">그녀의 감정 상태 — 모든 관계에서 · 장면마다 그 감정이 드러나는 말 · 서술 · 표정</small>${seg("hsEmotion", EMOTION, emSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">미약 플레이 — 두 사람이 미리 합의하고 함께 먹음 · 그녀가 먼저 원하고, 말 대신 신음 · 몸의 반응이 두 배 (모든 관계에서)</small>${seg("hsAphro", APHRO, apSel, false)}</div>
+      <div style="margin-top:6px"><small class="muted">그녀가 앵기며 꼬드김 — 그녀가 먼저 팔짱 · 무릎 · 귓속말로 매달려 조르고, 그는 넘어가는 쪽 (모든 관계에서)</small>${seg("hsLure", { none: "꼬드김(그녀): 안 함", on: "그녀가 앵기며 꼬드김" }, luSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">그녀의 흥분도 — 초반부터 달아올라 있는지</small>${seg("hsArousal", AROUSAL, arSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">그녀의 날 — 시작 전 · 안에 사정할 때 대사가 달라짐</small>${seg("hsCycle", CYCLES, cycleSel, false)}</div>
       <div style="margin-top:6px"><small class="muted">상대 자지 크기 — 그림과 삽입 · 절정 대사가 달라짐</small>${seg("hsSize", SIZES, sizeSel, false)}</div></div>
@@ -1765,6 +1768,7 @@
   bindSeg("hsAttitude", (v) => { attSel = v; ls.set("attitude", v); pick("hsAttitude", v); });
   bindSeg("hsEmotion", (v) => { emSel = v; ls.set("emotion", v); pick("hsEmotion", v); });
   bindSeg("hsAphro", (v) => { apSel = v; ls.set("aphro", v); pick("hsAphro", v); });
+  bindSeg("hsLure", (v) => { luSel = v; ls.set("lure", v); pick("hsLure", v); });
   bindSeg("hsAnal", (v) => { analSel = v === "anal"; ls.set("anal", analSel); pick("hsAnal", v); });
   bindSeg("hsCam", (v) => { camSel = v; ls.set("cam", v); pick("hsCam", v); });
   bindSeg("hsSeduce", (v) => { sdSel = v; ls.set("seduce", v); pick("hsSeduce", v); });
