@@ -82,7 +82,7 @@
   function animaPos(pos) {
     const raw = String(pos || "").split(",").map((x) => x.trim()).filter((t) => t && !/^BREAK$/i.test(t)).map((t) => t.replace(/^BREAK\s+/i, ""));
     const m = catMap(), items = dedupe(raw).map((x) => ({ ...x, c: catOf(x.k, m), w: weightOf(x.t) }));
-    const front = (x) => x.c === CAT.head || x.c === CAT.pose || /^((large|big|detailed|sparkling|round|almond) eyes|eyeliner|red eyeliner|eyeshadow|long eyelashes)$/.test(x.k) || /^[a-z -]*\b(black|brown|blonde|white|silver|gray|grey|red|pink|purple|blue|green|orange|aqua|light brown|dark brown) (hair|eyes)$/.test(x.k);   // 눈 크기 · 눈매 · 머리 색 · 눈 색은 트리거 바로 뒤에 있어야 먹음 (뒤에 묻히면 그림체 색에 밀려 캐릭터가 달라짐)   // 인원 · 트리거 다음 바로 장면의 핵심 행위(체위)
+    const front = (x) => x.c === CAT.head || x.c === CAT.pose || /^((large|big|detailed|sparkling|round|almond|open) eyes|eyeliner|red eyeliner|eyeshadow|long eyelashes|parted lips|biting lip|:o|pout|closed mouth|open mouth|gasping|wavy mouth|clenched teeth|moaning|tongue out|drooling|wide open mouth|screaming|panting|light smile)$/.test(x.k) || /^[a-z -]*\b(black|brown|blonde|white|silver|gray|grey|red|pink|purple|blue|green|orange|aqua|light brown|dark brown) (hair|eyes)$/.test(x.k);   // 눈 크기 · 눈매 · 머리 색 · 눈 색은 트리거 바로 뒤에 있어야 먹음 (뒤에 묻히면 그림체 색에 밀려 캐릭터가 달라짐)   // 인원 · 트리거 다음 바로 장면의 핵심 행위(체위)
     // 외형 · 복장 · 배경은 강조 묶음으로 올리지 않음 — 모든 장에서 같은 순서의 고정 묶음이어야 캐릭터 · 옷 · 장소가 장마다 덜 바뀜
     const ident = (x) => x.c === CAT.look || x.c === CAT.wear || x.c === CAT.bg;
     const head = items.filter(front).sort((a, b) => a.c - b.c || a.i - b.i), strong = items.filter((x) => !front(x) && !ident(x) && x.w >= 1.15).sort((a, b) => b.w - a.w || a.i - b.i);

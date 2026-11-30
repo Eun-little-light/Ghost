@@ -15,7 +15,10 @@
   const NEG_BASE = "realistic, photorealistic, 3d, real life, photo, semi-realistic, bad quality, worst quality, worst detail, lowres, sketch, censor, censored, mosaic censoring, bar censor, bad anatomy, bad hands, extra fingers, missing fingers, text, watermark, signature, logo, blurry, jpeg artifacts, child, loli, shota";
   const NEG_PRE = "sex, penis, nude, nipples, pussy, cum, orgasm";   // 만남·키스 단계: 아직 아님
   let camSel = "auto";   // 구도 (Esah · Anima): auto · pov · watch — 그림 프롬프트(build)와 화면 둘 다 쓰므로 위쪽에 (저장값은 화면 초기화 때 읽음)
-  const EYE_SHAPE = { hunt:"almond eyes, eyeliner, eyeshadow, long eyelashes", ghost: "round eyes, long eyelashes", hunt_harin: "round eyes, long eyelashes", hunt_eunbi: "almond eyes, red eyeliner, eyeshadow, long eyelashes" };
+  const EYE_SHAPE = { hunt: "almond eyes, eyeliner, eyeshadow, long eyelashes", ghost: "round eyes, long eyelashes", hunt_harin: "round eyes, long eyelashes", hunt_eunbi: "almond eyes, red eyeliner, eyeshadow, long eyelashes" };
+  // 입 모양: Esah 기본 미소로 장마다 입이 비슷해짐 → 단계마다 어울리는 입 모양 하나 (입으로 하는 장면은 입이 막혀 빼고)
+  const MOUTH = { pre: ["parted lips", "biting lip", ":o", "pout", "closed mouth"], fore: ["open mouth", "gasping", "biting lip", "wavy mouth", "clenched teeth"], sex: ["open mouth", "moaning", "tongue out", "clenched teeth", "gasping", "drooling"], climax: ["wide open mouth", "screaming", "tongue out", "drooling"], after: ["parted lips", "panting", "light smile"] };
+  const mouthGroup = (id) => (/^(oral|irrumatio|sixtynine|clean|size_love)/.test(id) ? "" : /^(climax|finish)/.test(id) ? "climax" : /^(pose|deny|ready)/.test(id) ? "sex" : /^(after|care|bye)/.test(id) ? "after" : /^(caress|undress|chest|nipple|hand|toy|cunni|analtoy|handjob|paizuri|footjob|thighjob|grind|self)/.test(id) ? "fore" : /^(warm_|neck|change|act_)/.test(id) ? "pre" : "");
   // Anima 그림체인지: 누운 이라마치오(침대 끝에 머리)를 정상위로 그려서 무릎 꿇은 구도로 바꿀 때 씀 (그림 · 대사 둘 다)
   const animaOn = () => !!(window.BC_STYLE && (BC_STYLE.STYLES[BC_STYLE.get()] || {}).anima);
   const NEG_ORAL = "(vaginal sex:1.4), (penis in pussy:1.4), (vaginal penetration:1.35), (sex:1.2), missionary, cowgirl position, doggystyle, spread pussy";   // 입으로 하는 장면에 질 삽입 그림이 섞이지 않게
@@ -962,6 +965,7 @@
     }
     // Anima(Esah)는 눈매가 캐릭터마다 같아짐 → 기존 그림체(SDXL)로 그린 얼굴에서 본 눈매를 캐릭터별로 (Hunt: 아몬드형 · 아이라인, 기존 캐릭터: 크고 둥근 눈)
     if (animaOn() && o.ch) P += ", " + (EYE_SHAPE[o.ch.id] || (/^hunt_/.test(o.ch.id) ? EYE_SHAPE.hunt : EYE_SHAPE.ghost));
+    { const mg = animaOn() && !s.date && s.meet == null ? mouthGroup(s.id) : ""; if (mg) P += ", " + MOUTH[mg][Math.floor(Math.random() * MOUTH[mg].length)]; }
     // 얼굴을 맞대는 장면: Esah의 부드러운 그림체 + 얼굴 숨김이면 남자를 여자로 그림(키스가 여자 둘) · 목덜미는 남자 얼굴이 옆에 보임 → 남자 몸 특징 · 얼굴을 파묻은 자세
     if (animaOn() && s.duo && /^(warm_touch|kiss|neck)/.test(s.id)) { P += ", (short hair male:1.2), broad shoulders, muscular male"; neg.push("2girls, yuri, female pair"); if (/^neck/.test(s.id)) P += ", (his face buried in her neck:1.25), his face hidden in her hair"; }
     // 애널을 고르지 않은 삽입 장면: 뒤에서 · 엉덩이 클로즈업이면 애널로 그리는 일이 있어 부정에
