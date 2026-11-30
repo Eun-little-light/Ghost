@@ -14,7 +14,8 @@
   const QUALITY = "masterpiece, best quality, amazing quality, very aesthetic, absurdres, anime coloring";
   const NEG_BASE = "realistic, photorealistic, 3d, real life, photo, semi-realistic, bad quality, worst quality, worst detail, lowres, sketch, censor, censored, mosaic censoring, bar censor, bad anatomy, bad hands, extra fingers, missing fingers, text, watermark, signature, logo, blurry, jpeg artifacts, child, loli, shota";
   const NEG_PRE = "sex, penis, nude, nipples, pussy, cum, orgasm";   // 만남·키스 단계: 아직 아님
-  const EYE_SHAPE = { hunt: "almond eyes, eyeliner, eyeshadow, long eyelashes", ghost: "round eyes, long eyelashes", hunt_harin: "round eyes, long eyelashes", hunt_eunbi: "almond eyes, red eyeliner, eyeshadow, long eyelashes" };
+  let camSel = "auto";   // 구도 (Esah · Anima): auto · pov · watch — 그림 프롬프트(build)와 화면 둘 다 쓰므로 위쪽에 (저장값은 화면 초기화 때 읽음)
+  const EYE_SHAPE = { hunt:"almond eyes, eyeliner, eyeshadow, long eyelashes", ghost: "round eyes, long eyelashes", hunt_harin: "round eyes, long eyelashes", hunt_eunbi: "almond eyes, red eyeliner, eyeshadow, long eyelashes" };
   // Anima 그림체인지: 누운 이라마치오(침대 끝에 머리)를 정상위로 그려서 무릎 꿇은 구도로 바꿀 때 씀 (그림 · 대사 둘 다)
   const animaOn = () => !!(window.BC_STYLE && (BC_STYLE.STYLES[BC_STYLE.get()] || {}).anima);
   const NEG_ORAL = "(vaginal sex:1.4), (penis in pussy:1.4), (vaginal penetration:1.35), (sex:1.2), missionary, cowgirl position, doggystyle, spread pussy";   // 입으로 하는 장면에 질 삽입 그림이 섞이지 않게
@@ -287,6 +288,7 @@
     shoulders: { n: "다리 어깨에 걸고 (깊이)", stand: false, tags: "(legs over shoulders:1.3), lying on back, (deep penetration:1.2), (vaginal sex:1.2), penis in pussy, (toes curling:1.1), pov, from above" },
     armPull: { n: "팔 잡아당기며 뒤에서 (세게)", stand: false, back: true, tags: "(doggystyle:1.3), (arm grab:1.25), (arms pulled back:1.2), (sex from behind:1.2), arched back, (rough sex:1.15), (vaginal sex:1.2), penis in pussy, head tilted back, on bed, from side" },
     bedEdge: { n: "침대 끝에서 (그는 선 채로 · 세게)", stand: false, tags: "(missionary:1.2), (lying on back on edge of bed:1.25), (man standing:1.15), (holding her legs:1.2), legs up, (rough sex:1.15), deep penetration, (vaginal sex:1.2), penis in pussy, pov, from above" },
+    glass: { n: "벽 · 유리에 밀착 (투명한 벽 너머로)", stand: true, back: true, tags: "(pressed against transparent wall:1.25), (against glass:1.25), see-through wall, (breasts pressed against glass:1.2), (hands on glass:1.25), (sex from behind:1.2), standing sex, (vaginal sex:1.2), penis in pussy, man behind her, steamed glass, condensation, from front, viewed through glass" },
   };
 
   // 애무 더하기 (Hunt 애무 목록) — 고른 것만 한 시퀀스 안에 이어서 들어감
@@ -785,7 +787,7 @@
       nipple: (o) => `(pov:1.3), (pov hands pinching her nipples:1.25), nipple tweak, breast focus, ${lieOr(o, "lying on back, from above", "back against wall, from front")}, looking at viewer, her cheeks flushed, heavy breathing, close-up`,
       hand: (o) => `(pov:1.3), (pov hand fingering her pussy:1.25), fingers in pussy, pussy focus, ${lieOr(o, "lying on back, spread legs, from above", "back against wall, one leg raised, legs apart, from front")}, looking at viewer, her cheeks flushed, heavy breathing, trembling`,
     };
-    for (const [id, f] of Object.entries(POV)) { const st = STAGES.find((x) => x.id === id); if (!st) continue; const orig = st.tags; st.tags = (o) => (animaOn() ? f(o) : orig(o)); }
+    for (const [id, f] of Object.entries(POV)) { const st = STAGES.find((x) => x.id === id); if (!st) continue; const orig = st.tags; st.tags = (o) => (animaOn() && camSel !== "watch" ? f(o) : orig(o)); }   // 관찰자 구도면 원래(3인칭) 장면 태그
   }
   // 영상통화 그림은 '침실 침대'로 고정돼 있어 대사가 화장실 · 베란다면 어긋남 → 대사에 처음 나오는 장소로 배경 · 자세를 바꿈 [장소, 배경, 앉은/선 자세, 누운 자세]
   const VC_PLACE = [
@@ -941,13 +943,23 @@
     if (animaOn()) { neg.push("futanari, futa with female, newhalf"); if (/\b(from behind|sex from behind)\b/.test(P)) P = P.split(/,\s*/).filter((t) => !/^\(?looking back( over shoulder)?(:[\d.]+\))?$/.test(t.trim())).join(", "); }   // Anima: 뒤에서 + 뒤돌아보기면 뒷모습 · 돌아본 여자를 따로 그림 (기록 15장)
     // Anima 스킨십 장면(키스 · 목덜미 · 애무 · 옷 벗기기 · 가슴 · 손): faceless male + 바로 옆에서 하는 행동이 충돌해 남자를 멀리 두거나 · 칸을 나누거나 · 얼굴을 그림
     //  → 1인칭 시점(보는 사람 = 남자)으로: 얼굴은 화면에 없고 손만 들어와 그녀와 직접 닿음
-    if (animaOn() && s.duo && /^(caress|undress|chest|nipple|hand)/.test(s.id)) {   // 손으로 하는 장면만 1인칭 (얼굴을 맞대는 스킨십 시작 · 키스 · 목덜미는 1인칭이면 얼굴만 꽉 차서 어색 → 아래 그녀 초점 구도)
-      P = P.split(/,\s*/).filter((t) => !/^\(?(from side|from behind|side view|profile|face-to-face|male face out of frame|faceless male|male hugging woman from behind|man beside her)(:[\d.]+\))?$/.test(t.trim())).join(", ").replace(/\bhis (hands?|fingers?|lips|mouth)\b/g, "pov $1") + ", (pov:1.35), pov hands, first-person view";
-      neg.push("male face, man's face, man standing, multiple views");
+    // 구도 선택(Anima) — 참고 이미지 팩의 1인칭 장면 · patron(관찰자) 장면 태그 통계로 정함
+    //  auto: 손 장면만 1인칭(얼굴 맞대는 키스 · 목덜미는 1인칭이면 얼굴만 꽉 차 어색) · 나머지는 그녀 초점에 남자 일부
+    //  pov: 키스 · 목덜미 빼고 모두 1인칭 + 체위마다 남자 눈높이 각도 / watch: pov 없이 그녀 초점 · 남자는 자세로 · 배경이 보이게
+    { const HANDS = /^(caress|undress|chest|nipple|hand)/, FACE = /^(warm_touch|kiss|neck)/, ACT = /^(oral|irrumatio|handjob|paizuri|footjob|thighjob|sixtynine|grind|ready|pose|deny|climax|finish|after|clean|size_)/;
+      const usePov = animaOn() && s.duo && (camSel === "pov" ? HANDS.test(s.id) || ACT.test(s.id) : camSel === "auto" ? HANDS.test(s.id) : false);
+      const drop = (re) => P.split(/,\s*/).filter((t) => !re.test(t.trim())).join(", ");
+      if (usePov) {
+        P = drop(/^\(?(from side|from behind|side view|profile|face-to-face|male face out of frame|faceless male|male hugging woman from behind|man beside her)(:[\d.]+\))?$/).replace(/\bhis (hands?|fingers?|lips|mouth)\b/g, "pov $1") + ", (pov:1.35), pov hands, first-person view";
+        if (ACT.test(s.id)) P += /cowgirl|girl on top|riding|straddling/.test(P) ? ", from below" : /fellatio|irrumatio|deepthroat|paizuri|handjob|kneeling/.test(P) ? ", from above, looking up" : /sex from behind|doggystyle|bent over|all fours|prone/.test(P) ? ", from behind" : /missionary|lying on back|mating press|legs over shoulders/.test(P) ? ", from above" : "";
+        neg.push("male face, man's face, man standing, multiple views");
+      } else if (animaOn() && s.duo && (FACE.test(s.id) || ACT.test(s.id) || (camSel === "watch" && HANDS.test(s.id)))) {
+        P = drop(/^\(?(male face out of frame|full body|pov|pov hands|pov crotch|first-person view)(:[\d.]+\))?$/).replace(/\bpov (hands?|fingers?)\b/g, "his $1") + ", (solo focus:1.2)";
+        P += camSel === "watch"
+          ? ", " + [/cowgirl|girl on top|riding/.test(P) ? "male lying back" : /sitting on lap|lap dance/.test(P) ? "male sitting" : /fellatio|irrumatio|deepthroat|kneeling/.test(P) ? "man standing" : "", "faceless male, head out of frame, indoors, background visible, cowboy shot"].filter(Boolean).join(", ")
+          : ", (out of frame:1.1), male body partially visible, close framing";
+      }
     }
-    // Anima 행위 장면: 그녀에게 초점 · 남자는 화면 가장자리에 몸 일부만(얼굴은 화면 밖) — 참고 구도(solo focus · out of frame · 가까운 프레이밍)
-    if (animaOn() && s.duo && /^(warm_touch|kiss|neck|oral|irrumatio|handjob|paizuri|footjob|thighjob|sixtynine|grind|ready|pose|deny|climax|finish|after|clean|size_)/.test(s.id))
-      P = P.split(/,\s*/).filter((t) => !/^\(?(male face out of frame|full body)(:[\d.]+\))?$/.test(t.trim())).join(", ") + ", (solo focus:1.2), (out of frame:1.1), male body partially visible, close framing";
     // Anima(Esah)는 눈매가 캐릭터마다 같아짐 → 기존 그림체(SDXL)로 그린 얼굴에서 본 눈매를 캐릭터별로 (Hunt: 아몬드형 · 아이라인, 기존 캐릭터: 크고 둥근 눈)
     if (animaOn() && o.ch) P += ", " + (EYE_SHAPE[o.ch.id] || (/^hunt_/.test(o.ch.id) ? EYE_SHAPE.hunt : EYE_SHAPE.ghost));
     // 얼굴을 맞대는 장면: Esah의 부드러운 그림체 + 얼굴 숨김이면 남자를 여자로 그림(키스가 여자 둘) · 목덜미는 남자 얼굴이 옆에 보임 → 남자 몸 특징 · 얼굴을 파묻은 자세
@@ -1485,6 +1497,7 @@
   // 애널은 '하면서' 목록에 섞여 잘 안 보여서 따로 '삽입' 칸으로 — 예전에 하면서에서 고른 애널은 이 칸으로 옮김
   const DURING_UI = Object.fromEntries(Object.entries(DURING).filter(([k]) => k !== "anal"));
   let analSel = !!ls.get("anal", false);
+  camSel = ["auto", "pov", "watch"].includes(ls.get("cam", "auto")) ? ls.get("cam", "auto") : "auto";
   if ((sel.durs || []).includes("anal")) { analSel = true; ls.set("anal", true); sel.durs = sel.durs.filter((k) => k !== "anal"); saveSel("durs"); }
   // 목록마다 끝에 "전부" 버튼 (누르면 여러 개 한 번에 켜고 그 목록을 전부 고름 · 다시 누르면 첫 값만)
   const seg =(id, obj, cur, all = true) => `<div class="seq-seg" id="${id}">${Object.entries(obj).map(([k, v]) => `<button type="button" data-v="${k}"${(Array.isArray(cur) ? cur.includes(k) : k === cur) ? ' class="on"' : ""}>${esc(typeof v === "string" ? v : v.n)}</button>`).join("")}${all ? `<button type="button" class="all" data-all="1" title="이 목록 전부 고르기">✚ 전부</button>` : ""}</div>`;
@@ -1518,6 +1531,7 @@
     <div class="field"><label>애무 더하기 <small class="muted">(Hunt 애무 — 키스 · 목덜미 · 애무 · 가슴 · 손 · 입은 아래 단계 목록에 있음 · 고른 것은 한 시퀀스 안에 차례로 이어짐)</small></label>${seg("hsFore", FORES, sel.fores)}</div>
     <div class="field"><label>하면서 <small class="muted">(Hunt '하면서' — 체위 장마다 돌아가며 하나씩 · 뒤돌아보며는 뒤에서 하는 체위만)</small></label>${seg("hsDur", DURING_UI, sel.durs)}</div>
     <div class="field"><label>삽입 <small class="muted">(애널을 고르면 모든 체위가 애널로 · 기본은 보지)</small></label>${seg("hsAnal", { vag: "보지 (기본)", anal: "애널" }, analSel ? "anal" : "vag", false)}</div>
+    <div class="field"><label>구도 <small class="muted">(Esah · Anima 그림체 — 자동: 손 장면만 1인칭 · 1인칭: 남자 눈으로 · 관찰자: 지켜보는 3인칭, 배경이 보임)</small></label>${seg("hsCam", { auto: "자동", pov: "1인칭", watch: "관찰자 (3인칭)" }, camSel, false)}</div>
     <div class="field"><label>도구 <small class="muted">(애무 · 자위 단계)</small></label>${seg("hsTool", TOOLS, sel.tools)}</div>
     <div class="field"><label>체위</label>${seg("hsPose", POSES, sel.poses)}<small class="muted">그녀의 절정</small>${seg("hsClimax", CLIMAXES, sel.climaxes)}</div>
     <div class="field"><label>사정 위치</label>${seg("hsFin", FINISH, sel.fins)}</div>
@@ -1748,6 +1762,7 @@
   bindSeg("hsEmotion", (v) => { emSel = v; ls.set("emotion", v); pick("hsEmotion", v); });
   bindSeg("hsAphro", (v) => { apSel = v; ls.set("aphro", v); pick("hsAphro", v); });
   bindSeg("hsAnal", (v) => { analSel = v === "anal"; ls.set("anal", analSel); pick("hsAnal", v); });
+  bindSeg("hsCam", (v) => { camSel = v; ls.set("cam", v); pick("hsCam", v); });
   bindSeg("hsSeduce", (v) => { sdSel = v; ls.set("seduce", v); pick("hsSeduce", v); });
   bindSeg("hsArousal", (v) => { arSel = v; ls.set("arousal", v); pick("hsArousal", v); });
   bindSeg("hsCycle", (v) => { cycleSel = v; ls.set("cycle", v); pick("hsCycle", v); });
@@ -2012,7 +2027,7 @@
     const sid = meta.sid || (window.BC_GUESS_SID ? BC_GUESS_SID(p) : "meet1");
     const pick = (obj, test, def) => { const k = Object.keys(obj).find((x) => test(obj[x], x)); return obj[k || def]; };
     const place = PLACES[meta.placek] || pick(PLACES, (v) => hitAll(p, v.bg, 3), "home");
-    const PSIG = [["shoulders", /legs over shoulders/], ["armPull", /arm grab|arms pulled back/], ["bedEdge", /edge of bed/], ["reverse", /reverse cowgirl/], ["fold", /mating press/], ["prone", /prone bone/], ["wallBack", /leg lift.*(behind|cheek against wall)|pinned against wall from behind/], ["allfours", /all fours|doggystyle/], ["doggy", /bent over/], ["side", /spooning/], ["lifted", /carrying/], ["cowgirl", /cowgirl position|girl on top/], ["wall", /against wall|back against wall/], ["press", /missionary/]];
+    const PSIG = [["glass", /against glass/], ["shoulders", /legs over shoulders/], ["armPull", /arm grab|arms pulled back/], ["bedEdge", /edge of bed/], ["reverse", /reverse cowgirl/], ["fold", /mating press/], ["prone", /prone bone/], ["wallBack", /leg lift.*(behind|cheek against wall)|pinned against wall from behind/], ["allfours", /all fours|doggystyle/], ["doggy", /bent over/], ["side", /spooning/], ["lifted", /carrying/], ["cowgirl", /cowgirl position|girl on top/], ["wall", /against wall|back against wall/], ["press", /missionary/]];
     const pose = POSES[meta.posek] || POSES[(PSIG.find(([, r]) => r.test(p)) || ["press"])[0]];
     const fin = FINISH[meta.fink] || (/cum in pussy|internal cumshot|creampie|cum leaking from pussy/.test(p) ? FINISH.inside : /cum on thighs/.test(p) ? FINISH.thighs : /cum on breasts/.test(p) ? FINISH.breasts : FINISH.stomach);
     const outfit = (meta.outk && OUTFITS[meta.outk] && meta.outk) || /white lace lingerie/.test(p) ? "lingerieWhite" : /black lace lingerie/.test(p) ? "lingerieBlack" : (Object.keys(OUTFITS).find((k) => OUTFITS[k] === (meta.of || g.of)) || (has(p, "loungewear") ? "lounge" : "work"));
