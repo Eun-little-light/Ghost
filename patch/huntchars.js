@@ -136,54 +136,9 @@ window.BC_HUNT_CHARS = [
    "date": "white knit dress, cream trench coat, low heels, wristwatch",
    "officeDate": "cream blouse, navy midi skirt, cream trench coat, wristwatch"
   }
- },
- // 캐릭터 LoRA 원본 인물 (그림체 'lQ · 웹툰 1 · 웹툰 2 · SDXL 3'과 짝 — 그림체는 따로 고를 수 있음)
- {
-  "id": "hunt_inha",
-  "name": "",
-  "age": 27,
-  "job": "회계팀 사원",
-  "speech": "polite",
-  "anchor": "long black hair, blunt bangs, red eyes, earrings, pale skin, large breasts, narrow waist, wide hips, long legs, tall female, mature female, cool expression",
-  "negative": "short hair, blonde hair, pink hair, glasses",
-  "outfits": {
-   "work": "white short sleeve blouse, black high-waist pencil skirt, brown pantyhose, office lady",
-   "casual": "denim jacket, black crop top, black jeans, silver necklace",
-   "date": "black off-shoulder knit top, black mini skirt, earrings, heels",
-   "officeDate": "white blouse, black high-waist pencil skirt, brown pantyhose, silver necklace"
-  }
- },
- {
-  "id": "hunt_gyuri",
-  "name": "",
-  "age": 24,
-  "job": "디자인 대학원생",
-  "speech": "casual",
-  "anchor": "pink hair, medium hair, blue inner hair, two-tone hair, blunt bangs, pink eyes, hairclip, black choker, large breasts, slim, narrow waist",
-  "negative": "black hair, short hair, glasses",
-  "outfits": {
-   "work": "white oversized shirt, black slacks, black choker, lanyard",
-   "casual": "gray oversized hoodie, black plaid pleated skirt, black belt, black choker",
-   "date": "beige v-neck cardigan, white camisole, light blue jeans, hairclip",
-   "officeDate": "beige knit cardigan, white blouse, black plaid pleated skirt, black choker"
-  }
- },
- {
-  "id": "hunt_cheonjeong",
-  "name": "",
-  "age": 28,
-  "job": "전통무용가",
-  "speech": "formal",
-  "anchor": "white hair, long hair, straight hair, bangs, red eyes, red earrings, long earrings, pale skin, slim, medium breasts, elegant, calm expression",
-  "negative": "black hair, short hair, glasses",
-  "outfits": {
-   "work": "white hanfu, long sleeves, red sash, red earrings",
-   "casual": "red sleeveless top, black long skirt, red earrings",
-   "date": "red sleeveless top, black long slit skirt, long red earrings, heels",
-   "officeDate": "white blouse, black long skirt, long red earrings"
-  }
  }
-];// 인물 이름: 소스에는 없음 — 내 빌드는 patch\huntnames_local.js(저장소에 올리지 않음, window.LL_HUNT_NAMES)가 채우고,
+];
+// 인물 이름: 소스에는 없음 — 내 빌드는 patch\huntnames_local.js(저장소에 올리지 않음, window.LL_HUNT_NAMES)가 채우고,
 //  누구나 Hunt 시퀀스의 '✏ 인물 이름'에서 직접 정할 수 있음(이 PC에 저장 · 내 빌드 이름보다 우선) · 둘 다 없으면 '인물 1' …
 (() => {
   const L = window.LL_HUNT_NAMES || {};

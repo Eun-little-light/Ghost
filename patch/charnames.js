@@ -16,6 +16,10 @@
     { id: "c4", desc: "흑발 오드아이 메이드", sig: ["black hair", "very long hair", "heterochromia"], keep: true },
     { id: "c5", desc: "흑발 청안 메이드", sig: ["black hair", "very long hair", "blue eyes"], keep: true },
     { id: "c6", desc: "흰 긴 머리 메이드", sig: ["white hair", "very long hair", "blue eyes"] },
+    // 캐릭터 LoRA 원본 인물 (그림체 'lQ · 웹툰 1 · 웹툰 2 · SDXL 3'과 짝 — 그림체는 따로 고름)
+    { id: "c7", desc: "흑발 적안 데님", sig: ["black hair", "blunt bangs", "red eyes"] },
+    { id: "c8", desc: "분홍 투톤 후드", sig: ["pink hair", "blue inner hair", "pink eyes"] },
+    { id: "c9", desc: "백발 적안 붉은 귀걸이", sig: ["white hair", "red eyes", "long earrings"] },
   ].map((d, i) => ({ ko: "", en: `Character${i + 1}`, ...d }));
   if (!window.LL_DIST && window.LL_CHAR_LOCAL) for (const d of BUILTIN) Object.assign(d, window.LL_CHAR_LOCAL[d.id] || {});  const DIST = !!window.LL_DIST;
   let custom = {}, mine = [];

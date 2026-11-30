@@ -772,7 +772,7 @@
     for (const c of list) {
       const id = c.cid || c.witch || c.label; if (seen.has(id)) continue; seen.add(id);
       const body = c.body ? c.body : stripQ(c.positive), wear = c.body ? (c.wear || "") : "";
-      out.push({ id, group: "ghost", speech: ({ c2: "polite", c3: "casual", c4: "formal", c5: "polite", c6: "polite", witch: "casual" })[id] || "polite", n: String(c.label || id).replace(/ \((솔로|솔로 제외|여러 .*)\)$/, ""), body, wear, neg: c.negative || "" });
+      out.push({ id, group: "ghost", speech: ({ c2: "polite", c3: "casual", c4: "formal", c5: "polite", c6: "polite", c7: "polite", c8: "casual", c9: "formal", witch: "casual" })[id] || "polite", n: String(c.label || id).replace(/ \((솔로|솔로 제외|여러 .*)\)$/, ""), body, wear, neg: c.negative || "" });
     }
     for (const h of window.BC_HUNT_CHARS || []) {
       const adult = Number(h.age) >= 25 ? "adult woman" : "young adult woman";

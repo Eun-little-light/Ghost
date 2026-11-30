@@ -15,10 +15,10 @@
     // lQ: 웹툰 그림체 Anima LoRA (학습 메타에 트리거 없음 → 그림체 태그만)
     // 캐릭터 LoRA 그림체: 기존 그림체 · 참고 그림 · 빠른 모드를 섞지 않고 '베이스 모델 + 이 LoRA'만 (트리거 없음 — 인물은 캐릭터 목록에서)
     //  웹툰 둘: 만든 사람이 쓴 Fn-Moment Anima Base(터보 합쳐짐) · 15 steps · cfg 2 (cfg 1은 부정 태그가 안 먹음)
-    lq: { n: "lQ · 웹툰 1 (Anima)", who: "hunt_inha", anima: 1, lora: "WebtoonJeongInHaLove_v1.safetensors", lw: 1, unet: "Fn-Moment-Anima-Base-V4.1.safetensors", steps: 15, neg: "speech bubble, text, english text, sound effects" },
-    lq_gyuri: { n: "lQ · 웹툰 2 (Anima)", who: "hunt_gyuri", anima: 1, lora: "WebtoonHamGyuriLove_v1.safetensors", lw: 1, unet: "Fn-Moment-Anima-Base-V4.1.safetensors", steps: 15, neg: "speech bubble, text, english text, sound effects" },
+    lq: { n: "lQ · 웹툰 1 (Anima)", who: "c7", anima: 1, lora: "WebtoonJeongInHaLove_v1.safetensors", lw: 1, unet: "Fn-Moment-Anima-Base-V4.1.safetensors", steps: 15, neg: "speech bubble, text, english text, sound effects" },
+    lq_gyuri: { n: "lQ · 웹툰 2 (Anima)", who: "c8", anima: 1, lora: "WebtoonHamGyuriLove_v1.safetensors", lw: 1, unet: "Fn-Moment-Anima-Base-V4.1.safetensors", steps: 15, neg: "speech bubble, text, english text, sound effects" },
     //  SDXL(Illustrious 계열) 캐릭터 LoRA → WAI Illustrious + 이 LoRA만
-    cheonjeong: { n: "lQ · SDXL 3 (Illustrious)", who: "hunt_cheonjeong", lora: "jeongECB29CECA0952.jltS.safetensors", lw: 1, ckpt: "waiIllustriousSDXL_v170.safetensors" },
+    cheonjeong: { n: "lQ · SDXL 3 (Illustrious)", who: "c9", lora: "jeongECB29CECA0952.jltS.safetensors", lw: 1, ckpt: "waiIllustriousSDXL_v170.safetensors" },
   };
   // 같은 시드 비교: anima turbo v1.1 · 12 steps · euler_ancestral/simple · Esah 1.0이 참고 그림에 가장 가까움
   //  CFG 2.0: 시퀀스 15장 비교에서 표정 · 반응 태그 평균 5.2 → 6.1개 (그림체 유지 · Esah를 0.8로 낮추면 그림체도 흐리고 둘째 여자 4/15)
@@ -78,7 +78,7 @@
   const set = (v) => { cur = v in STYLES ? v : ""; try { localStorage.setItem(KEY, cur); } catch {} sels.forEach((s) => (s.value = cur)); };
   const make = () => {
     const s = document.createElement("select"); s.className = "bc-style-sel"; s.title = "그림체 — 작가 프리셋을 고르면 그 작가 태그 · 그림체 태그 · 참고 그림으로 생성";
-    s.innerHTML = Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v.n}${v.who ? " · " + (((window.BC_HUNT_CHARS || []).find((c) => c.id === v.who) || {}).name || "") : ""}</option>`).join("");
+    s.innerHTML = Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v.n}${v.who ? " · " + ((window.BC_CHARNAMES && BC_CHARNAMES.name(v.who)) || "") : ""}</option>`).join("");
     s.value = cur; s.onchange = () => set(s.value); sels.add(s); return s;
   };
   const prefix = (k = cur) => { const S = STYLES[k]; return S && S.tag ? [S.anima ? S.tag : `(${S.tag}:1.3)`, S.extra].filter(Boolean).join(", ") : ""; };   // Anima 트리거(@Esah)는 가중치 괄호 없이

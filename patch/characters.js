@@ -33,6 +33,15 @@
       "adult, mature female, (white hair:1.2), very long hair, floating hair, hair between eyes, (blue eyes:1.1)",
       "(maid headdress:1.1), maid, (blue dress:1.2), long dress, juliet sleeves, long sleeves, " +
       "(white apron:1.2), frilled apron, neck ribbon, white gloves, frills"],
+    ["c7",
+      "adult, mature female, (black hair:1.2), long hair, blunt bangs, (red eyes:1.1), earrings, pale skin, large breasts, tall female",
+      "(denim jacket:1.1), black crop top, (black jeans:1.1), silver necklace"],
+    ["c8",
+      "adult, mature female, (pink hair:1.2), medium hair, (blue inner hair:1.1), two-tone hair, blunt bangs, pink eyes, hairclip, large breasts",
+      "(gray hoodie:1.1), oversized hoodie, black choker, (black plaid skirt:1.1), pleated skirt, black belt"],
+    ["c9",
+      "adult, mature female, (white hair:1.2), long hair, straight hair, bangs, (red eyes:1.1), red earrings, long earrings, pale skin, slim",
+      "(red sleeveless top:1.1), (black long skirt:1.1)"],
   ];
   // raw: 캐릭터 고유 태그 — 태그 선택기·연작/시퀀스가 "장면 태그 정리"를 할 때도 지우지 않음 (wear는 복장을 고를 때만 교체)
   // 내 캐릭터(설정 · '✎ 캐릭터'에서 추가)도 같은 방식으로 뒤에 붙임
