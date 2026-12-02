@@ -104,12 +104,11 @@
     return loraList.names.includes(name);
   }
   // 모델 · CLIP 줄의 맨 끝(마지막 LoRA, 없으면 체크포인트) 뒤에 LoRA 하나를 끼움
-  function addLora(graph, name, w) {
+  function addLora(graph, name, w, nid = "9990") {
     const ids = Object.keys(graph), isLora = (id) => /^LoraLoader$/.test(String(graph[id].class_type));
     const feeds = (id) => ids.some((x) => isLora(x) && Array.isArray(graph[x].inputs.model) && graph[x].inputs.model[0] === id);
     const last = ids.find((id) => isLora(id) && !feeds(id)) || ids.find((id) => /CheckpointLoader/.test(String(graph[id].class_type)));
     if (!last) return false;
-    const nid = "9990";
     for (const id of ids) for (const [k, v] of Object.entries(graph[id].inputs || {})) if (Array.isArray(v) && v[0] === last && (v[1] === 0 || v[1] === 1)) graph[id].inputs[k] = [nid, v[1]];
     graph[nid] = { class_type: "LoraLoader", inputs: { lora_name: name, strength_model: w, strength_clip: w, model: [last, 0], clip: [last, 1] } };
     return true;
@@ -140,7 +139,33 @@
       return name;
     } catch (e) { console.warn("그림체 사본을 만들지 못해 원래 워크플로로", e); return baseName; }
   }
-  api = async (url, opt) => {
+  // 캐릭터 전용 LoRA: 그 캐릭터의 트리거 태그가 프롬프트에 있을 때만 붙임 (그림체 선택지엔 없음 · 다른 캐릭터엔 안 붙음)
+  //  SDXL LoRA라 Anima 그림체에선 붙이지 않음(모델이 달라 못 씀 — 외모 태그로만)
+  const CHAR_LORA = [{ id: "c10", trig: "shin haein", lora: "LoRA_Shin_Haein-15.safetensors", lw: 0.9 }];
+  async function charWf(baseName, C) {
+    try {
+      if (!(await hasLora(C.lora))) return baseName;
+      const list = await _api("/api/workflows"), base = list.find((w) => w.name === baseName);
+      if (!base || !base.prompt) return baseName;
+      let graph = base.prompt;
+      if (base.source) { try { const u = await _api("/api/comfy/userworkflow?path=" + encodeURIComponent(base.source)); if (u && u.prompt) graph = u.prompt; } catch {} }
+      graph = JSON.parse(JSON.stringify(graph));
+      if (!addLora(graph, C.lora, C.lw, "9991")) return baseName;
+      const name = baseName + "~char_" + C.id, js = JSON.stringify(graph), old = list.find((w) => w.name === name);
+      if (made.get(name) !== js && !(old && JSON.stringify(old.prompt) === js))
+        await _api("/api/workflows", { json: { name, prompt: graph, positive: base.positive, negative: base.negative, seeds: base.seeds || [], checkpoint: base.checkpoint || null, latent: base.latent || "", sampler: base.sampler || "", source: "" } });
+      made.set(name, js);
+      return name;
+    } catch (e) { console.warn("캐릭터 LoRA 사본을 만들지 못해 원래 워크플로로", e); return baseName; }
+  }
+  async function withCharLora(url, opt) {
+    if (url !== "/api/generate" || !opt || !opt.json) return opt;
+    const wfn = String(opt.json.workflow || ""), C = CHAR_LORA.find((c) => String(opt.json.positive || "").includes(c.trig));
+    if (!C || !wfn || wfn === "builtin" || /^Claude_Anima/.test(wfn) || wfn.includes("~char_")) return opt;
+    return { ...opt, json: { ...opt.json, workflow: await charWf(wfn, C) } };
+  }
+  api = async (url, opt) => _api(url, await withCharLora(url, await withStyle(url, opt)));
+  async function withStyle(url, opt) {
     const S = STYLES[cur];
     if (S && (S.tag || S.lora) && url === "/api/generate" && opt && opt.json) {
       const j = { ...opt.json };
@@ -156,8 +181,8 @@
       else if (j.workflow && j.workflow !== "builtin" && !/~style/.test(j.workflow)) j.workflow = await wf(j.workflow, cur);
       opt = { ...opt, json: j };
     }
-    return _api(url, opt);
-  };
+    return opt;
+  }
   window.BC_STYLE = { get: () => cur, set, make, prefix, STYLES };
   // 생성 버튼 위 대기열 줄에 '그림체' 칸 (빠른 모드 옆)
   function addRow() {

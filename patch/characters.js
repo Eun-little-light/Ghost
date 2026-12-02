@@ -42,6 +42,9 @@
     ["c9",
       "adult, mature female, (white hair:1.2), long hair, straight hair, bangs, (red eyes:1.1), red earrings, long earrings, pale skin, slim",
       "(red sleeveless top:1.1), (black long skirt:1.1)"],
+    ["c10",
+      "adult, mature female, shin haein, (black hair:1.2), long hair, (purple inner hair:1.1), colored inner hair, streaked hair, hair between eyes, parted bangs, (red eyes:1.1), large breasts",
+      "(dark green jacket:1.1), open jacket, (white t-shirt:1.1), bracelet"],
   ];
   // raw: 캐릭터 고유 태그 — 태그 선택기·연작/시퀀스가 "장면 태그 정리"를 할 때도 지우지 않음 (wear는 복장을 고를 때만 교체)
   // 내 캐릭터(설정 · '✎ 캐릭터'에서 추가)도 같은 방식으로 뒤에 붙임
