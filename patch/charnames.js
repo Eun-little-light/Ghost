@@ -20,7 +20,7 @@
     { id: "c7", desc: "흑발 적안 데님", sig: ["black hair", "blunt bangs", "red eyes"] },
     { id: "c8", desc: "분홍 투톤 후드", sig: ["pink hair", "blue inner hair", "pink eyes"] },
     { id: "c9", desc: "백발 적안 붉은 귀걸이", sig: ["white hair", "red eyes", "long earrings"] },
-    // 캐릭터 전용 LoRA 인물 (style.js CHAR_LORA — 이 인물에만 LoRA)
+    // 캐릭터 LoRA 그림체 인물 (style.js STYLES.haein — 그림체로 골라야 LoRA가 붙음)
     { id: "c10", desc: "LoRA 전용 인물", sig: ["shin haein"] },
   ].map((d, i) => ({ ko: "", en: `Character${i + 1}`, ...d }));
   if (!window.LL_DIST && window.LL_CHAR_LOCAL) for (const d of BUILTIN) Object.assign(d, window.LL_CHAR_LOCAL[d.id] || {});  const DIST = !!window.LL_DIST;

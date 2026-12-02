@@ -19,6 +19,7 @@
     lq_gyuri: { n: "lQ · 웹툰 2 (Anima)", who: "c8", anima: 1, lora: "WebtoonHamGyuriLove_v1.safetensors", lw: 1, unet: "Fn-Moment-Anima-Base-V4.1.safetensors", steps: 15, neg: "speech bubble, text, english text, sound effects" },
     //  SDXL(Illustrious 계열) 캐릭터 LoRA → WAI Illustrious + 이 LoRA만
     cheonjeong: { n: "lQ · SDXL 3 (Illustrious)", who: "c9", lora: "jeongECB29CECA0952.jltS.safetensors", lw: 1, ckpt: "waiIllustriousSDXL_v170.safetensors" },
+    haein: { n: "lQ · SDXL 4 (Illustrious)", who: "c10", lora: "LoRA_Shin_Haein-15.safetensors", lw: 0.9, ckpt: "waiIllustriousSDXL_v170.safetensors" },
   };
   // 같은 시드 비교: anima turbo v1.1 · 12 steps · euler_ancestral/simple · Esah 1.0이 참고 그림에 가장 가까움
   //  CFG 2.0: 시퀀스 15장 비교에서 표정 · 반응 태그 평균 5.2 → 6.1개 (그림체 유지 · Esah를 0.8로 낮추면 그림체도 흐리고 둘째 여자 4/15)
@@ -139,32 +140,7 @@
       return name;
     } catch (e) { console.warn("그림체 사본을 만들지 못해 원래 워크플로로", e); return baseName; }
   }
-  // 캐릭터 전용 LoRA: 그 캐릭터의 트리거 태그가 프롬프트에 있을 때만 붙임 (그림체 선택지엔 없음 · 다른 캐릭터엔 안 붙음)
-  //  SDXL LoRA라 Anima 그림체에선 붙이지 않음(모델이 달라 못 씀 — 외모 태그로만)
-  const CHAR_LORA = [{ id: "c10", trig: "shin haein", lora: "LoRA_Shin_Haein-15.safetensors", lw: 0.9 }];
-  async function charWf(baseName, C) {
-    try {
-      if (!(await hasLora(C.lora))) return baseName;
-      const list = await _api("/api/workflows"), base = list.find((w) => w.name === baseName);
-      if (!base || !base.prompt) return baseName;
-      let graph = base.prompt;
-      if (base.source) { try { const u = await _api("/api/comfy/userworkflow?path=" + encodeURIComponent(base.source)); if (u && u.prompt) graph = u.prompt; } catch {} }
-      graph = JSON.parse(JSON.stringify(graph));
-      if (!addLora(graph, C.lora, C.lw, "9991")) return baseName;
-      const name = baseName + "~char_" + C.id, js = JSON.stringify(graph), old = list.find((w) => w.name === name);
-      if (made.get(name) !== js && !(old && JSON.stringify(old.prompt) === js))
-        await _api("/api/workflows", { json: { name, prompt: graph, positive: base.positive, negative: base.negative, seeds: base.seeds || [], checkpoint: base.checkpoint || null, latent: base.latent || "", sampler: base.sampler || "", source: "" } });
-      made.set(name, js);
-      return name;
-    } catch (e) { console.warn("캐릭터 LoRA 사본을 만들지 못해 원래 워크플로로", e); return baseName; }
-  }
-  async function withCharLora(url, opt) {
-    if (url !== "/api/generate" || !opt || !opt.json) return opt;
-    const wfn = String(opt.json.workflow || ""), C = CHAR_LORA.find((c) => String(opt.json.positive || "").includes(c.trig));
-    if (!C || !wfn || wfn === "builtin" || /^Claude_Anima/.test(wfn) || wfn.includes("~char_")) return opt;
-    return { ...opt, json: { ...opt.json, workflow: await charWf(wfn, C) } };
-  }
-  api = async (url, opt) => _api(url, await withCharLora(url, await withStyle(url, opt)));
+  api = async (url, opt) => _api(url, await withStyle(url, opt));
   async function withStyle(url, opt) {
     const S = STYLES[cur];
     if (S && (S.tag || S.lora) && url === "/api/generate" && opt && opt.json) {
