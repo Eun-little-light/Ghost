@@ -109,7 +109,7 @@
   api = async (url, opt) => {
     if ((on || light) && url === "/api/generate" && opt && opt.json) {
       const wf = opt.json.workflow;
-      if (wf && wf !== "builtin" && !String(wf).endsWith(TAG) && !String(wf).endsWith(LTAG) && !/^Claude_(Anima|XLPure)/.test(wf)) {   // Anima는 이미 터보(12 steps) — SDXL 속도 설정을 씌우지 않음
+      if (wf && wf !== "builtin" && !String(wf).endsWith(TAG) && !String(wf).endsWith(LTAG) && !/^Claude_Anima/.test(wf)) {   // Anima는 이미 터보(12 steps) — SDXL 속도 설정을 씌우지 않음 (SDXL LoRA 그림체 Claude_XLPure는 터보 적용)
         try { opt = { ...opt, json: { ...opt.json, workflow: await variant(wf) } }; }
         catch (e) { console.warn("빠른 사본을 만들지 못해 원래 워크플로로 생성", e); }
       }
